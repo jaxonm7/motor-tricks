@@ -145,7 +145,8 @@ const EGG_POS={x:BOUND-24,z:BOUND-24};
 // ---------- save data & customization ----------
 let username='Jaxon',num=76,bikeStyle='mx',hatStyle='helmet',faceStyle='open',rainbowMode=false,customColors={};
 let roomCode='BRIXHAM1',spectatingId=null;
-let multiplayerServerUrl=localStorage.getItem('mxbx_server_url')||'';
+// Built-in shared multiplayer server: friends do not need to enter a server URL.
+let multiplayerServerUrl='https://motor-tricks-server.onrender.com';
 let money=0,lapsDone=0,ownedMotors=['m1'],activeMotor='m1',permBoost=0,nitroCdBase=10;
 try{
   const s=JSON.parse(localStorage.getItem('mxbx_v7')||'null');
@@ -1177,23 +1178,15 @@ function panel(t){
     const note=document.createElement('p');note.className='note';
     note.textContent='Connect to the shared online multiplayer server. Everyone can visit this GitHub Pages game and use the same room code. Maximum 10 riders per room.';
     p.appendChild(note);
-    const sr=document.createElement('div');sr.className='row';
-    sr.innerHTML='<p>Online Server URL</p><input type="text" id="serverurl" placeholder="https://your-service.onrender.com" style="max-width:100%;width:100%">';
-    p.appendChild(sr);
-    $('serverurl').value=multiplayerServerUrl;
     const r=document.createElement('div');r.className='row';
     r.innerHTML='<p>Room Code</p><div class="code-box"><input type="text" id="rcin" value="'+roomCode+'"><button class="buybtn" id="rcjoin">Join</button></div>';
     p.appendChild(r);
-    const addr=document.createElement('p');addr.className='note';addr.textContent='Paste the HTTPS address supplied by your online hosting service (for example https://your-game-server.onrender.com). It is saved on this device. Then use the same room code as your friends.';p.appendChild(addr);
+    const addr=document.createElement('p');addr.className='note';addr.textContent='The online server is built in. Share the same room code with your friends to ride together.';p.appendChild(addr);
     $('rcjoin').onclick=()=>{
-      multiplayerServerUrl=$('serverurl').value.trim().replace(/\/+$/,'');
-      try{localStorage.setItem('mxbx_server_url',multiplayerServerUrl)}catch(_){}
       connectRoom($('rcin').value);start('online');p.classList.add('hide');
     };
     const startBtn=document.createElement('button');startBtn.className='map on';startBtn.textContent='Connect to Online Server';
     startBtn.onclick=()=>{
-      multiplayerServerUrl=$('serverurl').value.trim().replace(/\/+$/,'');
-      try{localStorage.setItem('mxbx_server_url',multiplayerServerUrl)}catch(_){}
       connectRoom($('rcin').value);start('online');p.classList.add('hide');
     };
     p.appendChild(startBtn);
