@@ -543,6 +543,16 @@ function spawnCampaignBots(){
 function clearBots(){
   for(const [id,p] of peers){if(p.isBot){scene.remove(p.mesh);peers.delete(id);}}
 }
+function showOwnerCrashSimulation(){
+  // A harmless, local-only visual effect. It never loops map loads or stalls the browser.
+  if($('ownerCrashOverlay'))return;
+  const overlay=document.createElement('div');overlay.id='ownerCrashOverlay';
+  overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font:16px Arial,sans-serif;opacity:0;transition:opacity .45s ease';
+  overlay.innerHTML='<div style="width:min(520px,90vw);padding:28px;border:1px solid #aaa;box-shadow:0 8px 35px #0002;background:#f8f8f8"><div style="font-size:22px;font-weight:700;margin-bottom:14px">Game session interrupted</div><div style="margin-bottom:18px">Your session has been moved out of the public lobby. This is a game recovery screen, not a browser crash.</div><div style="height:8px;background:#ddd;border-radius:8px;overflow:hidden"><div id="ownerCrashProgress" style="height:100%;width:0;background:#4779d9;transition:width 5s linear"></div></div><div id="ownerCrashStatus" style="margin-top:14px;color:#555">Preparing recovery…</div><button id="ownerCrashReconnect" style="display:none;margin-top:20px;padding:10px 18px;border:0;border-radius:5px;background:#245fc4;color:white;font-weight:700">RETURN TO MENU</button></div>';
+  document.body.appendChild(overlay);requestAnimationFrame(()=>overlay.style.opacity='1');
+  const bar=$('ownerCrashProgress');if(bar)requestAnimationFrame(()=>bar.style.width='100%');
+  setTimeout(()=>{const status=$('ownerCrashStatus');if(status)status.textContent='Public lobby connection closed.';const btn=$('ownerCrashReconnect');if(btn){btn.style.display='inline-block';btn.onclick=()=>{overlay.remove();toMenu();};}},5200);
+}
 function removePeer(id){
   const p=peers.get(id);
   if(p){scene.remove(p.mesh);peers.delete(id);}
@@ -587,11 +597,11 @@ function connectRoom(code){
       if(d.type==='joined'){netStatus='online';msg('JOINED '+roomCode+' · '+MAPS[MK].n,2.5);return;}
       if(d.type==='anti_cheat_warning'){msg(d.message||'Suspicious movement detected.',3);return;}
       if(d.type==='owner_authenticated'){serverOwnerAuthed=true;serverOwnerStatus='Owner server access verified';updateNameSprite(myTag,username,'#0b1020','#00d2ff',true);msg('SERVER OWNER AUTHENTICATED',3);if($('panel')&&!$('panel').classList.contains('hide'))panel('owner');return;}
-      if(d.type==='admin_ok'){msg('SERVER ACTION CONFIRMED: '+String(d.action||'').toUpperCase(),2.5);return;}
+      if(d.type==='admin_ok'){msg('SERVER ACTION CONFIRMED: '+String(d.action||'').toUpperCase(),2.5);return;}\n      if(d.type==='admin_ban_list'){const box=$('ownerBanList');if(box){box.textContent=(d.bans||[]).length?d.bans.map(b=>b.name+' · '+b.reason+' · '+(b.expiresAt?new Date(b.expiresAt).toLocaleString():'Permanent')).join('\\n'):'No active bans.';}msg('BAN LIST UPDATED: '+(d.bans||[]).length+' active',3);return;}
       if(d.type==='admin_error'){serverOwnerAuthed=false;serverOwnerStatus=d.message||'Owner authentication failed';msg(serverOwnerStatus,4);if($('panel')&&!$('panel').classList.contains('hide'))panel('owner');return;}
       if(d.type==='admin_event'){
         if(d.action==='announce'){msg('OWNER: '+(d.message||''),5);addChatLine('OWNER ANNOUNCEMENT',d.message||'');return;}
-        if(d.action==='kick'){msg(d.message||'Removed by room owner.',4);return;}
+        if(d.action==='kick'){msg(d.message||'Removed by room owner.',4);return;}\n        if(d.action==='crash'&&d.targetId===myId){showOwnerCrashSimulation();return;}
         if(d.targetId===myId){
           if(d.action==='freeze')serverForcedFrozen=true;
           if(d.action==='unfreeze')serverForcedFrozen=false;
@@ -1303,6 +1313,13 @@ function panel(t){
     btn(c,'SEND TO SKY JAIL',()=>admin('jail'));
     btn(c,'RETURN FROM JAIL',()=>admin('return'));
     btn(c,'KICK FROM ROOM',()=>{if(!confirm('Kick this player from the room?'))return;admin('kick');});
+    const banReason=input('text','Cheating');banReason.placeholder='Ban reason';banReason.style.maxWidth='100%';banReason.style.width='100%';c.appendChild(banReason);
+    const banHours=input('number','24');banHours.min='0';banHours.max='8760';banHours.step='1';line(c,'Ban duration (hours; 0 = permanent)',banHours);
+    btn(c,'BAN SELECTED PLAYER',()=>{if(!serverOwnerAuthed)return msg('Authenticate with the server first.',3);const q=target();if(!q)return msg('Select a connected player first.',3);if(confirm('Ban '+q.name+'?'))sendNet({type:'admin_action',action:'ban',targetId:q.id,reason:banReason.value||'Rule violation',durationMs:Math.max(0,Number(banHours.value)||0)*3600000});});
+    btn(c,'UNBAN SELECTED PLAYER ID',()=>{if(!serverOwnerAuthed)return msg('Authenticate with the server first.',3);if(!ownerSelected)return msg('Select a player ID first.',3);sendNet({type:'admin_action',action:'unban',targetId:ownerSelected});});
+    btn(c,'CRASH SIMULATION (ISOLATE PLAYER)',()=>{if(!serverOwnerAuthed)return msg('Authenticate with the server first.',3);const q=target();if(!q)return msg('Select a connected player first.',3);if(confirm('Move '+q.name+' out of the public lobby and show a harmless recovery screen?'))admin('crash');});
+    btn(c,'REFRESH BAN LIST',()=>{if(serverOwnerAuthed)sendNet({type:'admin_action',action:'ban_list'});else msg('Authenticate with the server first.',3);});
+    const banList=document.createElement('pre');banList.id='ownerBanList';banList.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:#080e1b;padding:8px;font:13px Arial;color:#dce7ff';banList.textContent='Press REFRESH BAN LIST to load saved bans.';c.appendChild(banList);
     btn(c,'REFRESH PLAYER LIST',()=>panel('owner'));
     c=card('📣 ANNOUNCEMENTS');
     const ann=input('text','');ann.placeholder='Type announcement…';ann.style.maxWidth='100%';ann.style.width='100%';c.appendChild(ann);
