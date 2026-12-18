@@ -35,7 +35,7 @@ function cleanColors(value) {
   return out;
 }
 function roomPlayers(room) {
-  return [...room.players.values()].map(p => ({ ...p.state }));
+  return [...room.players.values()].filter(p => !p.quarantined).map(p => ({ ...p.state }));
 }
 function broadcast(room, data, except) {
   const raw = JSON.stringify(data);
