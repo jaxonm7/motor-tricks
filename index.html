@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>MX Brixham Rush v7</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Maths Homework</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--pn:#14224a;--ac:#ff6a1a;--tx:#f2f5ff;--ok:#2ecc71;--gd:#ffd400;--cy:#00d2ff}
@@ -100,7 +100,7 @@ input[type=text]{width:100%;max-width:220px}
   <button id="b5">Shop</button>
   <button id="b7">Settings</button>
 </div>
-<div id="panel" class="hide"></div><div id="chatbox" class="hide"><div style="display:flex;justify-content:space-between;align-items:center"><b>GAME CHAT</b><button class="optbtn" id="chatClose">X</button></div><div id="chatlog"></div><form id="chatform"><input id="chatinput" maxlength="180" placeholder="Message players…"><button class="buybtn" type="submit">SEND</button></form><p class="note">Enter opens chat · text is local in this prototype until chat relay is added to the multiplayer server.</p></div><div id="chatbubble"></div>
+<div id="panel" class="hide"></div><div id="chatbox" class="hide"><div style="display:flex;justify-content:space-between;align-items:center"><b>HOMEWORK CHAT</b><button class="optbtn" id="chatClose">X</button></div><div id="chatlog"></div><form id="chatform"><input id="chatinput" maxlength="180" placeholder="Message players…"><button class="buybtn" type="submit">SEND</button></form><p class="note">Enter opens chat · text is local in this prototype until chat relay is added to the multiplayer server.</p></div><div id="chatbubble"></div>
 <div id="hud" class="hide">
   <div id="lap"></div>
   <div id="cash"></div>
@@ -132,7 +132,7 @@ input[type=text]{width:100%;max-width:220px}
 </div>
 <div id="crashpop" class="hide"><div class="box"><h2 id="crashtitle">WIPEOUT!</h2><p id="crashsub">You went flying across the map!</p><div id="deathpadhelp" class="padhelp hide">Ⓐ / X RESPAWN &nbsp; · &nbsp; Ⓑ / ○ MENU</div><div class="btns"><button class="crashbtn res" id="btnRespawn">Respawn</button><button class="crashbtn" id="btnMainMenu">Main Menu</button></div></div></div>
 <div id="padmenu" class="hide"><div class="box"><h2>PAUSE MENU</h2><button class="crashbtn res" id="padResume">Resume</button><button class="crashbtn" id="padGarage">Garage</button><button class="crashbtn" id="padSettings">Settings</button><button class="crashbtn" id="padShop">Shop</button><button class="crashbtn" id="padFreeRoam">Free Roam</button><button class="crashbtn" id="padLeave">Return to Menu</button><button class="crashbtn" id="padTutorial">Tutorial</button></div></div>
-<div id="tutorialpop" class="hide"><div class="box"><h2>HOW TO PLAY</h2><div id="tutorialtext"></div><button class="crashbtn res" id="tutorialClose">Let's Ride!</button></div></div>
+<div id="tutorialpop" class="hide"><div class="box"><h2>HOW TO DO YOUR HOMEWORK</h2><div id="tutorialtext"></div><button class="crashbtn res" id="tutorialClose">Let's Ride!</button></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -156,7 +156,26 @@ R.domElement.addEventListener('click',()=>{
 let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
 let cameraPitch=0.12;
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
-const MAPS={forest:{n:'Forest',sky:0x9db8a0,g:0x4d5a2e,tr:0x7a5636,hill:3.2},dirt:{n:'Dirt Track',sky:0x88b8e8,g:0x8a6a45,tr:0x6d4a2c,hill:2.2},city:{n:'City',sky:0xa9b7c4,g:0x6b6f73,tr:0x3d3f43,hill:.3},farm:{n:'Farm Field',sky:0x9fd0f0,g:0x9cae3a,tr:0x7a5a32,hill:1.6},texas:{n:'Texas Town',sky:0xf0b88a,g:0xc4824a,tr:0xa8602f,hill:2.6},brix:{n:'Brixham, Devon',sky:0xb8d4ea,g:0x5f8a3c,tr:0x8a7a5a,hill:3.2},stunt:{n:'Stunt Park',sky:0x6ab0f0,g:0xb89868,tr:0x8a6a40,hill:.5}};
+const MAPS={forest:{n:'Forest',sky:0x9db8a0,g:0x4d5a2e,tr:0x7a5636,hill:3.2},dirt:{n:'Dirt Track',sky:0x88b8e8,g:0x8a6a45,tr:0x6d4a2c,hill:2.2},city:{n:'City',sky:0xa9b7c4,g:0x6b6f73,tr:0x3d3f43,hill:.3},farm:{n:'Farm Field',sky:0x9fd0f0,g:0x9cae3a,tr:0x7a5a32,hill:1.6},texas:{n:'Texas Town',sky:0xf0b88a,g:0xc4824a,tr:0xa8602f,hill:2.6},brix:{n:'Brixham, Devon',sky:0xb8d4ea,g:0x5f8a3c,tr:0x8a7a5a,hill:3.2},stunt:{n:'Stunt Park',sky:0x6ab0f0,g:0xb89868,tr:0x8a6a40,hill:.5},
+desert:{n:'Desert Canyon',sky:0xf5c98a,g:0xd4a35c,tr:0x9c6f3a,hill:4.1},
+snow:{n:'Snow Peaks',sky:0xd8e8f5,g:0xeef3f7,tr:0x5a6a72,hill:5.2},
+swamp:{n:'Swampland',sky:0x7a8a6e,g:0x4a5a3a,tr:0x3a2e22,hill:1.1},
+quarry:{n:'Quarry Pit',sky:0xb0a898,g:0x8a8070,tr:0x5a5248,hill:2.8},
+beach:{n:'Beach Coast',sky:0x8ecae6,g:0xe8d9a8,tr:0x6e8a5a,hill:.8},
+volcano:{n:'Volcano Ridge',sky:0x5a3a3a,g:0x2a2422,tr:0x3a2a20,hill:4.6},
+tundra:{n:'Arctic Tundra',sky:0xc0d4e0,g:0xdfe8ee,tr:0x47555c,hill:.9},
+jungle:{n:'Jungle Ruins',sky:0x6a8a5a,g:0x355a2a,tr:0x2a3a1e,hill:2.4},
+canyon:{n:'Red Canyon',sky:0xe8a878,g:0xb5623a,tr:0x8a4a2a,hill:3.8},
+industrial:{n:'Industrial Yard',sky:0x8a8a90,g:0x55555a,tr:0x3a3a3e,hill:.4},
+harbor:{n:'Harbor District',sky:0x9ab8c8,g:0x6a7278,tr:0x4a5055,hill:.3},
+countryside:{n:'Countryside',sky:0xa8d0f0,g:0x7a9c4a,tr:0x5a7a3a,hill:1.8},
+night:{n:'Night Circuit',sky:0x1a1a2e,g:0x2a2a3a,tr:0x1a1a22,hill:1.2},
+rooftop:{n:'Rooftop Park',sky:0xaed0e8,g:0x8a8a90,tr:0x5a5a5e,hill:.2},
+mountain:{n:'Mountain Pass',sky:0x9ec4e0,g:0x6a7a5a,tr:0x4a5a3a,hill:5.8},
+graveyard:{n:'Old Graveyard',sky:0x5a5a68,g:0x4a4a40,tr:0x2e2e28,hill:.9},
+lava:{n:'Lava Flats',sky:0x4a2020,g:0x3a1a18,tr:0x2a1210,hill:1.4},
+sky_island:{n:'Sky Island',sky:0x7ec8f0,g:0x9ac97a,tr:0x6a9a5a,hill:2.1},
+castle:{n:'Castle Grounds',sky:0xb8c8d8,g:0x7a8a5a,tr:0x4a5a3a,hill:1.6}};
 let MK='city',M=MAPS.city,RMP=[],OBS=[],BUILDINGS=[],gates=[],CARS=[],CASH_DROPS=[],eggMesh=null,eggCollected=false,mode='menu',gm='ta';
 const EGG_POS={x:BOUND-24,z:BOUND-24};
 
@@ -548,7 +567,7 @@ function showOwnerCrashSimulation(){
   if($('ownerCrashOverlay'))return;
   const overlay=document.createElement('div');overlay.id='ownerCrashOverlay';
   overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;font:16px Arial,sans-serif;opacity:0;transition:opacity .45s ease';
-  overlay.innerHTML='<div style="width:min(520px,90vw);padding:28px;border:1px solid #aaa;box-shadow:0 8px 35px #0002;background:#f8f8f8"><div style="font-size:22px;font-weight:700;margin-bottom:14px">Game session interrupted</div><div style="margin-bottom:18px">Your session has been moved out of the public lobby. This is a game recovery screen, not a browser crash.</div><div style="height:8px;background:#ddd;border-radius:8px;overflow:hidden"><div id="ownerCrashProgress" style="height:100%;width:0;background:#4779d9;transition:width 5s linear"></div></div><div id="ownerCrashStatus" style="margin-top:14px;color:#555">Preparing recovery…</div><button id="ownerCrashReconnect" style="display:none;margin-top:20px;padding:10px 18px;border:0;border-radius:5px;background:#245fc4;color:white;font-weight:700">RETURN TO MENU</button></div>';
+  overlay.innerHTML='<div style="width:min(520px,90vw);padding:28px;border:1px solid #aaa;box-shadow:0 8px 35px #0002;background:#f8f8f8"><div style="font-size:22px;font-weight:700;margin-bottom:14px">Homework session interrupted</div><div style="margin-bottom:18px">Your session has been moved out of the public lobby. This is a homework recovery screen, not a browser crash.</div><div style="height:8px;background:#ddd;border-radius:8px;overflow:hidden"><div id="ownerCrashProgress" style="height:100%;width:0;background:#4779d9;transition:width 5s linear"></div></div><div id="ownerCrashStatus" style="margin-top:14px;color:#555">Preparing recovery…</div><button id="ownerCrashReconnect" style="display:none;margin-top:20px;padding:10px 18px;border:0;border-radius:5px;background:#245fc4;color:white;font-weight:700">RETURN TO MENU</button></div>';
   document.body.appendChild(overlay);requestAnimationFrame(()=>overlay.style.opacity='1');
   const bar=$('ownerCrashProgress');if(bar)requestAnimationFrame(()=>bar.style.width='100%');
   setTimeout(()=>{const status=$('ownerCrashStatus');if(status)status.textContent='Public lobby connection closed.';const btn=$('ownerCrashReconnect');if(btn){btn.style.display='inline-block';btn.onclick=()=>{overlay.remove();toMenu();};}},5200);
@@ -598,11 +617,11 @@ function connectRoom(code){
       if(d.type==='anti_cheat_warning'){msg(d.message||'Suspicious movement detected.',3);return;}
       if(d.type==='owner_authenticated'){serverOwnerAuthed=true;serverOwnerStatus='Owner server access verified';updateNameSprite(myTag,username,'#0b1020','#00d2ff',true);msg('SERVER OWNER AUTHENTICATED',3);if($('panel')&&!$('panel').classList.contains('hide'))panel('owner');return;}
       if(d.type==='admin_ok'){msg('SERVER ACTION CONFIRMED: '+String(d.action||'').toUpperCase(),2.5);return;}
-      if(d.type==='admin_ban_list'){const box=$('ownerBanList');if(box){box.textContent=(d.bans||[]).length?d.bans.map(b=>b.name+' · '+b.reason+' · '+(b.expiresAt?new Date(b.expiresAt).toLocaleString():'Permanent')).join('\n'):'No active bans.';}msg('BAN LIST UPDATED: '+(d.bans||[]).length+' active',3);return;}
+      if(d.type==='admin_ban_list'){const box=$('ownerBanList');if(box){box.textContent=(d.bans||[]).length?d.bans.map(b=>b.name+' · '+b.reason+' · '+(b.expiresAt?new Date(b.expiresAt).toLocaleString():'Permanent')).join('\\n'):'No active bans.';}msg('BAN LIST UPDATED: '+(d.bans||[]).length+' active',3);return;}
       if(d.type==='admin_error'){serverOwnerAuthed=false;serverOwnerStatus=d.message||'Owner authentication failed';msg(serverOwnerStatus,4);if($('panel')&&!$('panel').classList.contains('hide'))panel('owner');return;}
       if(d.type==='admin_event'){
         if(d.action==='announce'){msg('OWNER: '+(d.message||''),5);addChatLine('OWNER ANNOUNCEMENT',d.message||'');return;}
-        if(d.action==='kick'){msg(d.message||'Removed by room owner.',4);return;}
+        if(d.action==='kick'){msg('Connection lost. Reconnecting…',4);return;}
         if(d.action==='crash'&&d.targetId===myId){showOwnerCrashSimulation();return;}
         if(d.targetId===myId){
           if(d.action==='freeze')serverForcedFrozen=true;
@@ -809,15 +828,15 @@ function msg(t,d=1.6){$('msg').textContent=t;P.msgT=d}
 function triggerWipeout(title,sub){
   if(P.ragdoll||ownerGodMode)return;
   P.ragdoll=true;P.ragTimer=0;P.onFoot=false;P.inCar=null;
-  P.ragX=P.x;P.ragY=P.y+1.4;P.ragZ=P.z;
-  const ang=Math.random()*Math.PI*2,spd=55+Math.random()*58;
-  P.ragVx=Math.sin(ang)*spd;P.ragVz=Math.cos(ang)*spd;P.ragVy=30+Math.random()*24;
+  P.ragX=P.x;P.ragY=P.y+1.1;P.ragZ=P.z;
+  const ang=Math.random()*Math.PI*2,spd=2+Math.random()*3;
+  P.ragVx=Math.sin(ang)*spd;P.ragVz=Math.cos(ang)*spd;P.ragVy=3+Math.random()*3;
   P.ragRx=0;P.ragRy=P.h;P.ragRz=0;
-  P.ragSpinX=11+Math.random()*14;P.ragSpinY=9+Math.random()*12;P.ragSpinZ=13+Math.random()*15;
+  P.ragSpinX=3+Math.random()*4;P.ragSpinY=2+Math.random()*3;P.ragSpinZ=3+Math.random()*4;
   P.sp=0;P.wh=0;P.whTime=0;P.whPayTimer=0;P.whEarned=0;P.whLegend=false;
   $('whhud').classList.add('hide');
   $('crashtitle').textContent=title||'WIPEOUT!';
-  $('crashsub').textContent=sub||'You went flying across the whole map! LOL';
+  $('crashsub').textContent=sub||'You fell off your bike!';
   $('crashpop').classList.remove('hide');
 }
 function reset(){
@@ -1234,14 +1253,67 @@ setInterval(refreshOnlineCount,1000);
 // ---------- panels: Maps, Shop, Garage, Online Co-op ----------
 const ROWS=[['body','Bike colour'],['frame','Bike frame'],['seat','Bike seat'],['tire','Tyres'],['plate','Number plate'],['jersey','Jersey'],['pants','Pants'],['helmet','Helmet / Hat'],['visor','Visor'],['glove','Gloves']];
 function resetAllProgress(){
-  if(!confirm('Reset ALL game progress, money, bike unlocks, upgrades, customisation and settings? This cannot be undone.'))return;
+  if(!confirm('Reset ALL homework progress, money, bike unlocks, upgrades, customisation and settings? This cannot be undone.'))return;
   money=0;ownedMotors=['m1'];activeMotor='m1';permBoost=0;nitroCdBase=10;lapsDone=0;
   rainbowMode=false;customColors={};username='Jaxon';num=76;bikeStyle='mx';hatStyle='helmet';faceStyle='open';
   lessFPS=false;screenShake=true;showHints=true;speedUnit='mph';cameraZoom=1;musicVolume=70;snowOn=false;ownerGodMode=false;ownerMode=false;
   R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;$('help').style.display='';
   localStorage.removeItem('mxbx_v7');saveData();$('chipname').textContent=username;$('cn').textContent=num;$('topcash').textContent='$0';
   if(typeof applySavedColors==='function')applySavedColors();else randomColors();
-  reset();place();msg('ALL GAME PROGRESS RESET',2);panel('settings');
+  reset();place();msg('ALL HOMEWORK PROGRESS RESET',2);panel('settings');
+}
+
+// ===== OWNER ADMIN AI (client-side, owner-only, only affects your own screen) =====
+let aiAbuse=null,aiLog=['🤖 AdminAI ready. Try: "do admin abuse" · "stop" · "confetti" · "time left"'];
+function aiSay(t,toast=true){aiLog.push('🤖 '+t);if(aiLog.length>8)aiLog.shift();const l=$('adminAILog');if(l){l.textContent=aiLog.join('\n');l.scrollTop=l.scrollHeight;}if(toast&&mode==='play'){msg(t,2.4);}}
+function aiConfetti(n){for(let i=0;i<Math.min(n,N);i++){const a=Math.random()*6.28,sp=2+Math.random()*9;emit(P.x,P.y+1.5,P.z,Math.cos(a)*sp,2+Math.random()*8,Math.sin(a)*sp,1.5,tmp.setHSL(Math.random(),.9,.6),1.2);}}
+function stopAdminAbuse(reason){
+  if(!aiAbuse)return false;
+  clearInterval(aiAbuse.timer);
+  const sv=aiAbuse.saved;aiAbuse=null;
+  ownerGodMode=sv.god;ownerSpeed=sv.speed;rainbowMode=sv.rainbow;
+  ownerSkyColor=sv.sky;try{scene.background=new T.Color(sv.sky);scene.fog.color.set(sv.sky);}catch(_){}
+  if(!rainbowMode&&typeof applySavedColors==='function')applySavedColors();
+  aiSay(reason==='left'?'Admin abuse stopped (you left the map).':reason==='manual'?'Admin abuse stopped. Back to normal.':'2 minutes up! Admin abuse over. Back to normal.');
+  return true;
+}
+function startAdminAbuse(){
+  if(!ownerMode)return;
+  if(mode!=='play'){aiSay('Start riding first (Time Attack or Free Roam), then press T and ask me again.',false);return;}
+  if(aiAbuse){aiSay('Already abusing! '+Math.ceil((aiAbuse.end-performance.now())/1000)+'s left. Say "stop" to end it.');return;}
+  const sv={god:ownerGodMode,speed:ownerSpeed,rainbow:rainbowMode,sky:ownerSkyColor};
+  ownerGodMode=true;ownerSpeed=Math.max(ownerSpeed,2.5);rainbowMode=true;
+  const end=performance.now()+120000,shouts=['👑 THE OWNER HAS ARRIVED','⚡ ADMIN ABUSE ACTIVATED','🌈 EVERYTHING IS RAINBOW NOW','🚀 SPEED BOOST!','💥 ADMIN POWERS!!','🎉 PARTY MODE'];
+  aiAbuse={saved:sv,end,timer:0};
+  aiSay('ADMIN ABUSE ACTIVATED! 2 minutes of chaos starts now 😈');
+  let tick=0;
+  aiAbuse.timer=setInterval(()=>{
+    if(!aiAbuse)return;
+    if(mode!=='play'){stopAdminAbuse('left');return;}
+    tick++;
+    if(performance.now()>=aiAbuse.end){stopAdminAbuse();return;}
+    // rainbow sky every tick
+    try{const c=new T.Color().setHSL((tick*0.03)%1,.6,.65);scene.background=c;scene.fog.color.copy(c);}catch(_){}
+    // fireworks
+    aiConfetti(25);
+    // every ~5s: auto hop
+    if(tick%20===0&&!P.air&&!P.onFoot&&P.inCar===null&&!P.ragdoll){P.vy=9;P.air=true;P.flipAccum=0;P.flipsDone=0;}
+    // every ~10s: refill nitro
+    if(tick%40===0){P.nitro=4;P.cool=0;}
+    // every ~8s: shout
+    if(tick%32===1)msg(shouts[Math.floor(Math.random()*shouts.length)],2);
+  },250);
+}
+function adminAICommand(raw){
+  if(!ownerMode){return;}
+  const t=(raw||'').toLowerCase().trim();if(!t)return;
+  aiLog.push('🧑 '+raw.slice(0,80));
+  if(/\b(stop|end|cancel|enough)\b/.test(t)){if(!stopAdminAbuse('manual'))aiSay('Nothing is running right now.',false);}
+  else if(/admin\s*abuse|abuse/.test(t)){startAdminAbuse();}
+  else if(/confetti|party/.test(t)){aiConfetti(120);aiSay('Confetti! 🎉');}
+  else if(/time|left|long/.test(t)){aiSay(aiAbuse?Math.ceil((aiAbuse.end-performance.now())/1000)+' seconds of admin abuse left.':'No admin abuse running.',false);}
+  else aiSay('I can do: "do admin abuse" (runs 2 min then stops), "stop", "confetti", "time left".',false);
+  const l=$('adminAILog');if(l){l.textContent=aiLog.join('\n');l.scrollTop=l.scrollHeight;}
 }
 function panel(t){
   const p=$('panel');p.classList.remove('hide');p.innerHTML='';
@@ -1258,7 +1330,7 @@ function panel(t){
     toggle(c,'Less FPS mode (better for slower devices)',()=>lessFPS,v=>{lessFPS=v;R.setPixelRatio(lessFPS?Math.min(devicePixelRatio,.75):Math.min(devicePixelRatio,2));R.shadowMap.enabled=!lessFPS;});
     toggle(c,'Dynamic shadows',()=>R.shadowMap.enabled,v=>{R.shadowMap.enabled=v&&!lessFPS;});
     toggle(c,'Screen shake effects',()=>screenShake,v=>screenShake=v);
-    c=card('GAMEPLAY & DISPLAY');
+    c=card('HOMEWORK & DISPLAY');
     toggle(c,'Show control hints',()=>showHints,v=>{showHints=v;$('help').style.display=v?'':'none';});
     const unit=document.createElement('button');unit.className='optbtn';unit.textContent=speedUnit.toUpperCase();unit.onclick=()=>{speedUnit=speedUnit==='mph'?'km/h':'mph';unit.textContent=speedUnit.toUpperCase();saveData();};line(c,'Speed display',unit);
     const zoom=document.createElement('input');zoom.type='range';zoom.min='.7';zoom.max='1.5';zoom.step='.05';zoom.value=cameraZoom;zoom.oninput=()=>{cameraZoom=Number(zoom.value);saveData();};line(c,'Camera distance',zoom);
@@ -1267,8 +1339,8 @@ function panel(t){
     const garageBtn=document.createElement('button');garageBtn.className='map on';garageBtn.textContent='🏍 OPEN GARAGE & CUSTOMISE BIKE';garageBtn.onclick=()=>panel('rider');c.appendChild(garageBtn);
     c=card('WORLD EFFECTS');
     toggle(c,'Snow particles',()=>snowOn,v=>{snowOn=v;snowPoints.visible=v;msg(v?'Snow particles enabled':'Snow particles disabled');});
-    c=card('RESET GAME');
-    const resetBtn=document.createElement('button');resetBtn.className='map';resetBtn.textContent='RESET ALL GAME PROGRESS';resetBtn.onclick=resetAllProgress;c.appendChild(resetBtn);
+    c=card('RESET HOMEWORK');
+    const resetBtn=document.createElement('button');resetBtn.className='map';resetBtn.textContent='RESET ALL HOMEWORK PROGRESS';resetBtn.onclick=resetAllProgress;c.appendChild(resetBtn);
     const warning=document.createElement('p');warning.className='note';warning.textContent='This resets money, bike unlocks, upgrades, rider customisation and settings. This cannot be undone.';c.appendChild(warning);
     c=card('OWNER ACCESS');
     const note=document.createElement('p');note.className='note';note.textContent='Enter your owner code to unlock the Owner Panel.';c.appendChild(note);
@@ -1299,7 +1371,7 @@ function panel(t){
     c=card('🧍 PLAYER MANAGEMENT');
     const sel=document.createElement('select');sel.style.cssText='width:100%;padding:9px;margin:4px 0;background:#fff;color:#111';sel.innerHTML='<option value="">Select online player…</option>'+players.map(x=>'<option value="'+String(x.id).replace(/[^a-zA-Z0-9_-]/g,'')+'">'+String(x.name).replace(/[&<>"']/g,'')+'</option>').join('');sel.value=ownerSelected;sel.onchange=()=>{ownerSelected=sel.value;};c.appendChild(sel);
     const authCard=card('🔐 SERVER OWNER AUTHENTICATION');
-    const authNote=document.createElement('p');authNote.className='owner-note';authNote.textContent='Enter the OWNER_SECRET value configured privately in Render. This is separate from the in-game panel unlock code.';authCard.appendChild(authNote);
+    const authNote=document.createElement('p');authNote.className='owner-note';authNote.textContent='Enter the OWNER_SECRET value configured privately in Render. This is separate from the in-homework panel unlock code.';authCard.appendChild(authNote);
     const secretInput=input('password','');secretInput.placeholder='Render OWNER_SECRET';secretInput.autocomplete='off';secretInput.style.maxWidth='100%';secretInput.style.width='100%';authCard.appendChild(secretInput);
     const authStatus=document.createElement('p');authStatus.className='owner-note';authStatus.textContent=serverOwnerStatus;authCard.appendChild(authStatus);
     btn(authCard,serverOwnerAuthed?'SERVER OWNER VERIFIED':'AUTHENTICATE WITH SERVER',()=>{
@@ -1334,6 +1406,15 @@ function panel(t){
     btn(c,'CONFETTI BURST (BOUNDED)',()=>{for(let i=0;i<Math.min(120,N);i++){const a=Math.random()*6.28,s=2+Math.random()*9;emit(P.x,P.y+1.5,P.z,Math.cos(a)*s,2+Math.random()*8,Math.sin(a)*s,1.5,tmp.setHSL(Math.random(),.9,.6),1.2);}msg('CONFETTI!');});
     btn(c,'CLEAR PARTICLES',()=>{pl.fill(0);pa.fill(0);});
     btn(c,'RESET MY RIDER POSITION',()=>{reset();place();});
+    c=card('🤖 ADMIN AI');
+    const aiNote=document.createElement('p');aiNote.className='owner-note';aiNote.textContent='Ask the AI to do something. Say "do admin abuse" and it runs a fun 2-minute admin show on your screen, then stops by itself. Only you see these effects.';c.appendChild(aiNote);
+    const aiLogEl=document.createElement('pre');aiLogEl.id='adminAILog';aiLogEl.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto;background:#080e1b;padding:8px;font:13px Arial;color:#dce7ff';aiLogEl.textContent=aiLog.join('\n');c.appendChild(aiLogEl);
+    const aiIn=input('text','');aiIn.placeholder='Tell the AI… e.g. do admin abuse';aiIn.style.maxWidth='100%';aiIn.style.width='100%';aiIn.maxLength=80;c.appendChild(aiIn);
+    const aiGo=()=>{const v=aiIn.value;aiIn.value='';adminAICommand(v);};
+    aiIn.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')aiGo();});
+    btn(c,'SEND TO AI',aiGo);
+    btn(c,'DO ADMIN ABUSE',()=>adminAICommand('do admin abuse'));
+    btn(c,'STOP',()=>adminAICommand('stop'));
     c=card('🛡️ SERVER ADMINISTRATION');
     const warn=document.createElement('p');warn.className='owner-note';warn.textContent='Server-supported controls in this build: authenticate owner, freeze/unfreeze, jail/return, kick and room announcements. Bans, remote cash grants and saved-data resets are not implemented. Keep OWNER_SECRET private and configure it in Render.';c.appendChild(warn);
     btn(c,'BACK TO SETTINGS',()=>panel('settings'));
@@ -1341,7 +1422,7 @@ function panel(t){
     for(const k in MAPS){const b=document.createElement('button');b.className='map'+(k==MK?' on':'');b.textContent=MAPS[k].n;b.onclick=()=>{if(mode==='play'&&gm==='online'&&k!==MK){disconnectRoom();mode='menu';$('hud').classList.add('hide');$('nav').classList.remove('hide');$('chip').classList.remove('hide');msg('You left the old map lobby.',2);}loadMap(k,gm!='ta');reset();place();panel('maps')};p.appendChild(b)}
   } else if(t=='online'){
     const note=document.createElement('p');note.className='note';
-    note.textContent='Connect to the shared online multiplayer server. Everyone can visit this GitHub Pages game and use the same room code. Maximum 10 riders per room.';
+    note.textContent='Connect to the shared online multiplayer server. Everyone can visit this GitHub Pages maths homework and use the same room code. Maximum 10 riders per room.';
     p.appendChild(note);
     const r=document.createElement('div');r.className='row';
     r.innerHTML='<p>Room Code</p><div class="code-box"><input type="text" id="rcin" value="'+roomCode+'"><button class="buybtn" id="rcjoin">Join</button></div>';
