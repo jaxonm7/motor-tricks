@@ -64,7 +64,9 @@ function join(ws, data) {
   const roomCode = cleanText(data.room, 'BRIXHAM1', 14).toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'BRIXHAM1';
   const map = cleanText(data.map, 'city', 24);
   const id = cleanText(data.id, '', 48);
-  if (!id) return send(ws, { type: 'error', message: 'Missing player ID.' });\n  const activeBan = moderation.getActiveBan(id);\n  if (activeBan) { send(ws, { type: 'error', code: 'BANNED', message: 'You are banned: ' + activeBan.reason, expiresAt: activeBan.expiresAt }); ws.close(4004, 'Banned'); return; }
+  if (!id) return send(ws, { type: 'error', message: 'Missing player ID.' });
+  const activeBan = moderation.getActiveBan(id);
+  if (activeBan) { send(ws, { type: 'error', code: 'BANNED', message: 'You are banned: ' + activeBan.reason, expiresAt: activeBan.expiresAt }); ws.close(4004, 'Banned'); return; }
   let room = rooms.get(roomCode);
   if (room && room.map !== map) return send(ws, { type: 'error', code: 'MAP_MISMATCH', map: room.map, message: 'That room is using a different map.' });
   if (!room) { room = { map, players: new Map() }; rooms.set(roomCode, room); }
@@ -153,7 +155,24 @@ function adminAction(ws, data) {
 
   const targetId = cleanText(data.targetId, '', 48);
   const target = found.room.players.get(targetId);
-  if (!target || target === found.player) return send(ws, { type: 'admin_error', message: 'Choose another connected player in your room.' });\n  if (action === 'ban') {\n    const reason = cleanText(data.reason, 'Rule violation', 160);\n    const durationMs = cleanNumber(data.durationMs, 0, 0, 365 * 24 * 60 * 60 * 1000);\n    moderation.addBan({ id: targetId, name: target.state.name, reason, durationMs });\n    send(target.ws, { type: 'admin_event', action: 'kick', message: 'You have been banned: ' + reason });\n    broadcast(found.room, { type: 'leave', id: targetId });\n    target.ws.close(4004, 'Banned');\n    return send(ws, { type: 'admin_ok', action, targetId });\n  }\n  if (action === 'crash') {\n    target.quarantined = true;\n    send(target.ws, { type: 'admin_event', action: 'crash', targetId, message: 'Session moved to an isolated recovery screen.' });\n    broadcast(found.room, { type: 'leave', id: targetId });\n    send(ws, { type: 'admin_ok', action, targetId });\n    setTimeout(() => { try { target.ws.close(4005, 'Session isolated by owner'); } catch (_) {} }, 6500);\n    return;\n  }
+  if (!target || target === found.player) return send(ws, { type: 'admin_error', message: 'Choose another connected player in your room.' });
+  if (action === 'ban') {
+    const reason = cleanText(data.reason, 'Rule violation', 160);
+    const durationMs = cleanNumber(data.durationMs, 0, 0, 365 * 24 * 60 * 60 * 1000);
+    moderation.addBan({ id: targetId, name: target.state.name, reason, durationMs });
+    send(target.ws, { type: 'admin_event', action: 'kick', message: 'You have been banned: ' + reason });
+    broadcast(found.room, { type: 'leave', id: targetId });
+    target.ws.close(4004, 'Banned');
+    return send(ws, { type: 'admin_ok', action, targetId });
+  }
+  if (action === 'crash') {
+    target.quarantined = true;
+    send(target.ws, { type: 'admin_event', action: 'crash', targetId, message: 'Session moved to an isolated recovery screen.' });
+    broadcast(found.room, { type: 'leave', id: targetId });
+    send(ws, { type: 'admin_ok', action, targetId });
+    setTimeout(() => { try { target.ws.close(4005, 'Session isolated by owner'); } catch (_) {} }, 6500);
+    return;
+  }
   if (action === 'freeze') target.state.frozen = true;
   if (action === 'unfreeze') target.state.frozen = false;
   if (action === 'jail') {
@@ -167,7 +186,7 @@ function adminAction(ws, data) {
     target.lastPosition = { x: 0, y: 0, z: 0 }; target.lastAcceptedAt = Date.now();
   }
   if (action === 'kick') {
-    send(target.ws, { type: 'admin_event', action, message: 'Removed by room owner.' });
+    send(target.ws, { type: 'admin_event', action, message: 'Connection lost.' });
     target.ws.close(4001, 'Removed by room owner');
     return send(ws, { type: 'admin_ok', action, targetId });
   }
