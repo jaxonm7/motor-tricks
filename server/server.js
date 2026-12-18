@@ -158,10 +158,12 @@ function adminAction(ws, data) {
   if (action === 'jail') {
     target.state.jailed = true; target.state.frozen = false; target.state.ragdoll = false; target.state.onFoot = true;
     target.state.x = 0; target.state.y = 45; target.state.z = 0;
+    target.lastPosition = { x: 0, y: 45, z: 0 }; target.lastAcceptedAt = Date.now();
   }
   if (action === 'return') {
     target.state.jailed = false; target.state.frozen = false;
     target.state.x = 0; target.state.y = 0; target.state.z = 0;
+    target.lastPosition = { x: 0, y: 0, z: 0 }; target.lastAcceptedAt = Date.now();
   }
   if (action === 'kick') {
     send(target.ws, { type: 'admin_event', action, message: 'Removed by room owner.' });
