@@ -82,7 +82,7 @@ function join(ws, data) {
     ragX: 0, ragY: 0, ragZ: 0, ragRx: 0, ragRy: 0, ragRz: 0,
     frozen: false, jailed: false, owner: false
   };
-  room.players.set(id, { ws, state, lastAcceptedAt: 0, violations: [], lastPosition: null });
+  room.players.set(id, { ws, state, lastAcceptedAt: 0, violations: [], lastPosition: null, lastRagdoll: false });
   ws.playerInfo = { room: roomCode, id };
   ws.isOwner = false;
   send(ws, { type: 'joined', room: roomCode, map });
@@ -111,18 +111,34 @@ function updateState(ws, data) {
   }
   const now = Date.now();
   const previous = found.player.lastPosition;
-  if (previous) {
-    const elapsed = Math.max(0.025, Math.min(0.5, (now - found.player.lastAcceptedAt) / 1000));
+  const isRagdoll = !!data.ragdoll;
+  const wasRagdoll = !!found.player.lastRagdoll;
+  const gapMs = found.player.lastAcceptedAt ? now - found.player.lastAcceptedAt : 0;
+  // A gap this long (lag spike, a backgrounded/throttled tab, a brief reconnect) means there's
+  // no reliable "normal cadence" to measure speed against, so treat it as a fresh sync instead
+  // of a teleport rather than falsely flagging a lagged player.
+  const staleGap = gapMs > 2000;
+  // The authenticated room owner uses dev tools (fly mode, a movement-speed multiplier) that
+  // can legitimately move far faster than any player-facing limit below, so their own movement
+  // is never anti-cheat-checked (their position is still clamped to the map bounds above).
+  const skipCheck = isRagdoll || wasRagdoll || staleGap || ws.isOwner;
+  // Failed tricks and crash impacts intentionally fling the rider hard and fast (the ragdoll
+  // Easter egg) — that's not a teleport hack, so skip the speed/distance check entirely while
+  // ragdolling, and for the one update right after it ends, since the fling's final position
+  // can land far from the last position this check saw.
+  if (previous && !skipCheck) {
+    const elapsed = Math.max(0.025, Math.min(2, gapMs / 1000));
     const horizontal = Math.hypot(x - previous.x, z - previous.z);
     const vertical = Math.abs(y - previous.y);
-    // Generous limits allow high-speed bikes, nitro, jumps and ragdoll physics.
-    const horizontalLimit = (data.ragdoll ? 280 : data.onFoot ? 95 : 230) * elapsed + 14;
-    const verticalLimit = (data.ragdoll ? 280 : 220) * elapsed + 18;
+    // Generous limits allow high-speed bikes, upgraded engines, nitro and jumps.
+    const horizontalLimit = (data.onFoot ? 95 : 420) * elapsed + 30;
+    const verticalLimit = 320 * elapsed + 30;
     if (horizontal > horizontalLimit || vertical > verticalLimit) {
       flagSuspiciousMovement(ws, found, horizontal > horizontalLimit ? 'horizontal_teleport' : 'vertical_teleport');
       return;
     }
   }
+  found.player.lastRagdoll = isRagdoll;
   found.player.lastPosition = { x, y, z };
   found.player.lastAcceptedAt = now;
   const stateName = cleanText(data.name, state.name, 16);
