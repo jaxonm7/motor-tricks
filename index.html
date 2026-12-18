@@ -585,6 +585,7 @@ function connectRoom(code){
     netSocket.onmessage=(ev)=>{
       let d;try{d=JSON.parse(ev.data)}catch(_){return}
       if(d.type==='joined'){netStatus='online';msg('JOINED '+roomCode+' · '+MAPS[MK].n,2.5);return;}
+      if(d.type==='anti_cheat_warning'){msg(d.message||'Suspicious movement detected.',3);return;}
       if(d.type==='owner_authenticated'){serverOwnerAuthed=true;serverOwnerStatus='Owner server access verified';updateNameSprite(myTag,username,'#0b1020','#00d2ff',true);msg('SERVER OWNER AUTHENTICATED',3);if($('panel')&&!$('panel').classList.contains('hide'))panel('owner');return;}
       if(d.type==='admin_ok'){msg('SERVER ACTION CONFIRMED: '+String(d.action||'').toUpperCase(),2.5);return;}
       if(d.type==='admin_error'){serverOwnerAuthed=false;serverOwnerStatus=d.message||'Owner authentication failed';msg(serverOwnerStatus,4);if($('panel')&&!$('panel').classList.contains('hide'))panel('owner');return;}
