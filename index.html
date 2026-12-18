@@ -597,11 +597,13 @@ function connectRoom(code){
       if(d.type==='joined'){netStatus='online';msg('JOINED '+roomCode+' · '+MAPS[MK].n,2.5);return;}
       if(d.type==='anti_cheat_warning'){msg(d.message||'Suspicious movement detected.',3);return;}
       if(d.type==='owner_authenticated'){serverOwnerAuthed=true;serverOwnerStatus='Owner server access verified';updateNameSprite(myTag,username,'#0b1020','#00d2ff',true);msg('SERVER OWNER AUTHENTICATED',3);if($('panel')&&!$('panel').classList.contains('hide'))panel('owner');return;}
-      if(d.type==='admin_ok'){msg('SERVER ACTION CONFIRMED: '+String(d.action||'').toUpperCase(),2.5);return;}\n      if(d.type==='admin_ban_list'){const box=$('ownerBanList');if(box){box.textContent=(d.bans||[]).length?d.bans.map(b=>b.name+' · '+b.reason+' · '+(b.expiresAt?new Date(b.expiresAt).toLocaleString():'Permanent')).join('\\n'):'No active bans.';}msg('BAN LIST UPDATED: '+(d.bans||[]).length+' active',3);return;}
+      if(d.type==='admin_ok'){msg('SERVER ACTION CONFIRMED: '+String(d.action||'').toUpperCase(),2.5);return;}
+      if(d.type==='admin_ban_list'){const box=$('ownerBanList');if(box){box.textContent=(d.bans||[]).length?d.bans.map(b=>b.name+' · '+b.reason+' · '+(b.expiresAt?new Date(b.expiresAt).toLocaleString():'Permanent')).join('\n'):'No active bans.';}msg('BAN LIST UPDATED: '+(d.bans||[]).length+' active',3);return;}
       if(d.type==='admin_error'){serverOwnerAuthed=false;serverOwnerStatus=d.message||'Owner authentication failed';msg(serverOwnerStatus,4);if($('panel')&&!$('panel').classList.contains('hide'))panel('owner');return;}
       if(d.type==='admin_event'){
         if(d.action==='announce'){msg('OWNER: '+(d.message||''),5);addChatLine('OWNER ANNOUNCEMENT',d.message||'');return;}
-        if(d.action==='kick'){msg(d.message||'Removed by room owner.',4);return;}\n        if(d.action==='crash'&&d.targetId===myId){showOwnerCrashSimulation();return;}
+        if(d.action==='kick'){msg(d.message||'Removed by room owner.',4);return;}
+        if(d.action==='crash'&&d.targetId===myId){showOwnerCrashSimulation();return;}
         if(d.targetId===myId){
           if(d.action==='freeze')serverForcedFrozen=true;
           if(d.action==='unfreeze')serverForcedFrozen=false;
