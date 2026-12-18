@@ -79,19 +79,52 @@ function join(ws, data) {
     ragX: 0, ragY: 0, ragZ: 0, ragRx: 0, ragRy: 0, ragRz: 0,
     frozen: false, jailed: false, owner: false
   };
-  room.players.set(id, { ws, state });
+  room.players.set(id, { ws, state, lastAcceptedAt: 0, violations: [], lastPosition: null });
   ws.playerInfo = { room: roomCode, id };
   ws.isOwner = false;
   send(ws, { type: 'joined', room: roomCode, map });
   send(ws, { type: 'roster', players: roomPlayers(room).filter(p => p.id !== id) });
+}
+function flagSuspiciousMovement(ws, found, reason) {
+  const player = found.player;
+  const now = Date.now();
+  player.violations = (player.violations || []).filter(t => now - t < 30000);
+  player.violations.push(now);
+  send(ws, { type: 'anti_cheat_warning', message: 'Suspicious movement detected. Please play normally.', reason });
+  if (player.violations.length >= 5) {
+    send(ws, { type: 'error', code: 'ANTI_CHEAT', message: 'Disconnected after repeated impossible movement.' });
+    ws.close(4003, 'Anti-cheat movement validation');
+  }
 }
 function updateState(ws, data) {
   const found = getPlayer(ws);
   if (!found) return;
   const state = found.player.state;
   if (data.map !== state.map || state.frozen || state.jailed) return;
-  state.name = cleanText(data.name, state.name, 16);
-  state.x = cleanNumber(data.x); state.y = cleanNumber(data.y); state.z = cleanNumber(data.z);
+  const x = Number(data.x), y = Number(data.y), z = Number(data.z);
+  if (![x, y, z].every(Number.isFinite) || Math.abs(x) > 550 || Math.abs(z) > 550 || y < -30 || y > 260) {
+    flagSuspiciousMovement(ws, found, 'position_out_of_bounds');
+    return;
+  }
+  const now = Date.now();
+  const previous = found.player.lastPosition;
+  if (previous) {
+    const elapsed = Math.max(0.025, Math.min(0.5, (now - found.player.lastAcceptedAt) / 1000));
+    const horizontal = Math.hypot(x - previous.x, z - previous.z);
+    const vertical = Math.abs(y - previous.y);
+    // Generous limits allow high-speed bikes, nitro, jumps and ragdoll physics.
+    const horizontalLimit = (data.ragdoll ? 280 : data.onFoot ? 95 : 230) * elapsed + 14;
+    const verticalLimit = (data.ragdoll ? 280 : 220) * elapsed + 18;
+    if (horizontal > horizontalLimit || vertical > verticalLimit) {
+      flagSuspiciousMovement(ws, found, horizontal > horizontalLimit ? 'horizontal_teleport' : 'vertical_teleport');
+      return;
+    }
+  }
+  found.player.lastPosition = { x, y, z };
+  found.player.lastAcceptedAt = now;
+  const stateName = cleanText(data.name, state.name, 16);
+  state.name = stateName;
+  state.x = x; state.y = y; state.z = z;
   state.h = cleanNumber(data.h, 0, -1000, 1000);
   state.col = cleanNumber(data.col, state.col, 0, 0xffffff);
   state.colors = cleanColors(data.colors);
@@ -141,7 +174,18 @@ function adminAction(ws, data) {
 
 wss.on('connection', ws => {
   ws.isOwner = false;
+  ws.rateWindow = Date.now();
+  ws.messageCount = 0;
   ws.on('message', raw => {
+    const now = Date.now();
+    if (now - ws.rateWindow >= 1000) { ws.rateWindow = now; ws.messageCount = 0; }
+    ws.messageCount++;
+    // The game sends state at 20 Hz; this leaves room for normal play while stopping floods.
+    if (ws.messageCount > 60) {
+      send(ws, { type: 'error', code: 'RATE_LIMIT', message: 'Too many messages. Reconnect and play normally.' });
+      ws.close(4008, 'Message rate limit');
+      return;
+    }
     let data;
     try { data = JSON.parse(raw.toString()); } catch { return; }
     if (!data || typeof data !== 'object' || Array.isArray(data)) return;
