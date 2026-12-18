@@ -13,7 +13,11 @@ canvas{cursor:default}
 #chip .uname{background:var(--cy);color:#0b1020;font-weight:800}
 #nav{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;gap:6px;max-width:100%;overflow-x:auto;padding:4px}
 #nav button,.sw,#back,.buybtn,.crashbtn,.modebtn{font:italic 700 19px "Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--tx);background:var(--pn);border:0;padding:15px 20px;min-width:118px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);white-space:nowrap}
-#nav button:hover,#nav button.on,.crashbtn:hover,.modebtn:hover{background:var(--ac)}
+#nav button{transition:filter .15s,transform .15s;}
+#nav button:hover{filter:brightness(1.2);transform:translateY(-2px)}
+#nav button.on{filter:brightness(1.18);outline:2px solid #ffffff66}
+#b1{background:#f07820}#b2{background:#c58a18}#b6{background:#079eaa}#b3{background:#c43d86}#b5{background:#2868c9}#b7{background:#7446bd}
+.crashbtn:hover,.modebtn:hover{filter:brightness(1.2)}
 #panel{position:absolute;right:14px;top:60px;bottom:104px;width:min(410px,94vw);background:#0b1020f0;padding:16px;overflow:auto;border-left:4px solid var(--ac);z-index:10}
 #panel h2{margin:0 0 10px;font-size:28px;font-style:italic;display:flex;justify-content:space-between;align-items:center}
 #panel h3{margin:14px 0 6px;font-size:20px;color:var(--gd);font-style:italic;border-bottom:1px solid #ffffff22;padding-bottom:3px}
@@ -73,18 +77,30 @@ input[type=text]{width:100%;max-width:220px}
 .peer-row{display:flex;justify-content:space-between;align-items:center;background:#14224a99;padding:8px 10px;margin:0 0 6px;border-radius:3px}
 .peer-row b{font-size:18px;color:var(--cy)}
 .note{font-size:14px;opacity:.75;line-height:1.3;margin:6px 0}
+
+#nav button{border:0;border-radius:8px;color:#fff;font-weight:900;text-transform:uppercase;letter-spacing:.3px;transition:transform .15s,filter .15s,box-shadow .15s}
+#nav button:hover{transform:translateY(-2px) scale(1.025);filter:brightness(1.15);box-shadow:0 5px 16px #0007}
+#b6{background:linear-gradient(135deg,#078b9d,#05c7d8)!important}
+#b4{background:linear-gradient(135deg,#12834f,#22c879)!important}
+#b7{background:linear-gradient(135deg,#6534a8,#a56aff)!important}
+#b2{background:linear-gradient(135deg,#a46a05,#e2a51a)!important}
+#b1{background:linear-gradient(135deg,#d94b13,#ff8b28)!important}
+#b3{background:linear-gradient(135deg,#ad287e,#ed55ad)!important}
+#b5{background:linear-gradient(135deg,#1554a7,#348cff)!important}
+#chatbox{position:fixed;left:16px;bottom:18px;width:min(360px,92vw);z-index:30;background:#081326eF;border:2px solid #00d2ff;border-radius:10px;padding:10px;pointer-events:auto}#chatlog{height:150px;overflow:auto;font:14px Arial;white-space:normal}#chatlog div{padding:4px 0;border-bottom:1px solid #ffffff18}#chatform{display:flex;gap:6px;margin-top:8px}#chatform input{flex:1;min-width:0}#chatbubble{position:fixed;z-index:12;left:50%;top:16%;transform:translateX(-50%);background:#071326eF;border:2px solid #00d2ff;border-radius:14px;padding:8px 14px;font:700 17px Arial;pointer-events:none;display:none}.owner-note{font-size:13px;opacity:.75;line-height:1.4;margin:6px 0 12px}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.admin-grid button{min-width:0}.online-count{display:inline-block;margin-left:6px;padding:4px 8px;border-radius:12px;background:#062d36;color:#a9ffff;font-size:13px;vertical-align:middle;border:1px solid #00d2ff66}
+
 </style></head><body>
 <div class="ui" id="ui">
-<div id="chip"><span id="cn">76</span><b class="uname" id="chipname">RIDER</b><b id="mapn"></b><b class="money" id="topcash">$0</b></div>
+<div id="chip"><span id="cn">76</span><b class="uname" id="chipname">RIDER</b><b id="mapn"></b><b class="money" id="topcash">$0</b><b id="onlineCount" class="online-count">0 ONLINE</b></div>
 <div id="nav">
   <button id="b1" class="on">Time Attack</button>
   <button id="b2">Free Roam</button>
   <button id="b6">Online Co-op</button>
   <button id="b3">Maps</button>
   <button id="b5">Shop</button>
-  <button id="b4">Garage</button>
+  <button id="b7">Settings</button>
 </div>
-<div id="panel" class="hide"></div>
+<div id="panel" class="hide"></div><div id="chatbox" class="hide"><div style="display:flex;justify-content:space-between;align-items:center"><b>GAME CHAT</b><button class="optbtn" id="chatClose">X</button></div><div id="chatlog"></div><form id="chatform"><input id="chatinput" maxlength="180" placeholder="Message players…"><button class="buybtn" type="submit">SEND</button></form><p class="note">Enter opens chat · text is local in this prototype until chat relay is added to the multiplayer server.</p></div><div id="chatbubble"></div>
 <div id="hud" class="hide">
   <div id="lap"></div>
   <div id="cash"></div>
@@ -95,7 +111,7 @@ input[type=text]{width:100%;max-width:220px}
   <div id="prompt" class="hide"></div>
   <div id="whhud" class="hide"><div class="bar"><span class="zone"></span><i id="whf"></i></div><p id="wht"></p></div>
   <div id="nit"><div><i id="nf"></i></div><p id="nt"></p></div>
-  <div id="help">Hold W to accelerate · Hold S to reverse · Release to stop · A/D steer<br>1x Space Hop · 2x Space Jump off/on bike · L = Spawn bike on you (walking)<br>F Enter/Exit car · G Garage · B Shop · Esc Menu<br>Air: W Flip · S Backflip · P Superman · Q Stand · E One-Hand · C Nac-Nac · Shift Wheelie · R Nitro</div>
+  <div id="help">Hold W to accelerate · Hold S to reverse · Release to stop · A/D steer<br>1x Space Hop · 2x Space Jump off/on bike · L = Spawn bike on you (walking)<br>F Get off bike · Enter Chat · B Shop · O Settings · Esc Menu · T Owner Panel<br>Air: W Flip · S Backflip · P Superman · Q Stand · E One-Hand · C Nac-Nac · Shift Wheelie · R Nitro</div>
   <div id="inputmode">INPUT: PC KEYBOARD</div>
   <div id="touchControls">
     <div class="touchcluster">
@@ -115,14 +131,17 @@ input[type=text]{width:100%;max-width:220px}
   </div>
 </div>
 <div id="crashpop" class="hide"><div class="box"><h2 id="crashtitle">WIPEOUT!</h2><p id="crashsub">You went flying across the map!</p><div id="deathpadhelp" class="padhelp hide">Ⓐ / X RESPAWN &nbsp; · &nbsp; Ⓑ / ○ MENU</div><div class="btns"><button class="crashbtn res" id="btnRespawn">Respawn</button><button class="crashbtn" id="btnMainMenu">Main Menu</button></div></div></div>
-<div id="padmenu" class="hide"><div class="box"><h2>MOTOR TRICKS</h2><button class="crashbtn" id="padSettings">Settings</button><button class="crashbtn" id="padFreeRoam">Free Roam</button><button class="crashbtn" id="padLeave">Leave Online Server</button><button class="crashbtn" id="padTutorial">Tutorial</button><button class="crashbtn" id="padResume">Resume</button></div></div>
+<div id="padmenu" class="hide"><div class="box"><h2>PAUSE MENU</h2><button class="crashbtn res" id="padResume">Resume</button><button class="crashbtn" id="padGarage">Garage</button><button class="crashbtn" id="padSettings">Settings</button><button class="crashbtn" id="padShop">Shop</button><button class="crashbtn" id="padFreeRoam">Free Roam</button><button class="crashbtn" id="padLeave">Return to Menu</button><button class="crashbtn" id="padTutorial">Tutorial</button></div></div>
 <div id="tutorialpop" class="hide"><div class="box"><h2>HOW TO PLAY</h2><div id="tutorialtext"></div><button class="crashbtn res" id="tutorialClose">Let's Ride!</button></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const T=THREE,v=(x,y,z)=>new T.Vector3(x,y,z),UP=v(0,1,0),$=i=>document.getElementById(i);
+// Declare world dimensions before creating the snow particle geometry (which uses BOUND).
+const A=220,B=170,WORLD_SIZE=1200,BOUND=540;
 const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.prepend(R.domElement);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(65,1,.1,2600),world=new T.Group();scene.add(world);
+const snowGeo=new T.BufferGeometry(),snowPos=new Float32Array(420*3);for(let i=0;i<420;i++){snowPos[i*3]=(Math.random()-.5)*BOUND*1.7;snowPos[i*3+1]=2+Math.random()*35;snowPos[i*3+2]=(Math.random()-.5)*BOUND*1.7;}snowGeo.setAttribute('position',new T.BufferAttribute(snowPos,3));const snowPoints=new T.Points(snowGeo,new T.PointsMaterial({color:0xffffff,size:.22,transparent:true,opacity:.78}));snowPoints.visible=false;scene.add(snowPoints);
 const sun=new T.DirectionalLight(0xfff0d8,1.25);sun.position.set(80,120,60);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:380});scene.add(sun,sun.target,new T.HemisphereLight(0xcfe8ff,0x5a4a30,.85));
 addEventListener('resize',rs);function rs(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}rs();
 R.domElement.style.touchAction='auto';
@@ -134,7 +153,6 @@ R.domElement.addEventListener('click',()=>{
   }
 });
 
-const A=220,B=170,WORLD_SIZE=1200,BOUND=540;
 let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
 let cameraPitch=0.12;
 const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -148,6 +166,9 @@ let roomCode='BRIXHAM1',spectatingId=null;
 // Built-in shared multiplayer server: friends do not need to enter a server URL.
 let multiplayerServerUrl='https://motor-tricks-server.onrender.com';
 let money=0,lapsDone=0,ownedMotors=['m1'],activeMotor='m1',permBoost=0,nitroCdBase=10;
+let ownerMode=false,ownerGodMode=false,ownerSpeed=1,ownerFly=false,ownerTag=true,ownerSelected='',ownerAnnouncement='',ownerWorldColor='#6b6f73',ownerSkyColor='#a9b7c4',ownerFreeze=new Set(),ownerJailed=new Set();
+let serverOwnerAuthed=false,serverOwnerStatus='Not authenticated',serverForcedFrozen=false,serverForcedJailed=false;
+let lessFPS=false,screenShake=true,showHints=true,speedUnit='mph',cameraZoom=1,musicVolume=70,snowOn=false;
 try{
   const s=JSON.parse(localStorage.getItem('mxbx_v7')||'null');
   if(s){
@@ -161,10 +182,11 @@ try{
     if(s.rainbowMode)rainbowMode=true;
     if(s.customColors)customColors=s.customColors;
     if(s.roomCode)roomCode=s.roomCode;
+    if(typeof s.lessFPS==='boolean')lessFPS=s.lessFPS;if(typeof s.screenShake==='boolean')screenShake=s.screenShake;if(typeof s.showHints==='boolean')showHints=s.showHints;if(s.speedUnit)speedUnit=s.speedUnit;if(s.cameraZoom)cameraZoom=s.cameraZoom;if(s.musicVolume!=null)musicVolume=s.musicVolume;if(typeof s.snowOn==='boolean')snowOn=s.snowOn;
   }
 }catch(_){}
 function saveData(){
-  try{localStorage.setItem('mxbx_v7',JSON.stringify({money,ownedMotors,activeMotor,permBoost,nitroCdBase,username,num,bikeStyle,hatStyle,faceStyle,rainbowMode,customColors,roomCode}))}catch(_){}
+  try{localStorage.setItem('mxbx_v7',JSON.stringify({money,ownedMotors,activeMotor,permBoost,nitroCdBase,username,num,bikeStyle,hatStyle,faceStyle,rainbowMode,customColors,roomCode,lessFPS,screenShake,showHints,speedUnit,cameraZoom,musicVolume,snowOn}))}catch(_){}
 }
 function addMoney(amt,reason){
   money+=amt;saveData();
@@ -191,25 +213,27 @@ function applySavedColors(){
   drawNum();
 }
 
-function makeNameSprite(text,bg='#14224a',fg='#fff'){
-  const c=document.createElement('canvas');c.width=512;c.height=96;
+function makeNameSprite(text,bg='#14224a',fg='#fff',isOwner=false){
+  const c=document.createElement('canvas');c.width=512;c.height=140;
   const g=c.getContext('2d');
-  g.fillStyle=bg;g.globalAlpha=0.88;g.fillRect(10,12,492,72);
-  g.globalAlpha=1;g.strokeStyle='#00d2ff';g.lineWidth=4;g.strokeRect(10,12,492,72);
-  g.fillStyle=fg;g.font='italic 800 46px Arial Narrow,Arial';g.textAlign='center';g.textBaseline='middle';
-  g.fillText(text,256,50);
+  g.fillStyle=bg;g.globalAlpha=0.9;g.fillRect(10,8,492,124);
+  g.globalAlpha=1;g.strokeStyle=isOwner?'#ffd400':'#00d2ff';g.lineWidth=4;g.strokeRect(10,8,492,124);
+  g.textAlign='center';g.textBaseline='middle';
+  if(isOwner){g.fillStyle='#ffd400';g.font='italic 900 30px Arial';g.fillText('★ OWNER ★',256,39);}
+  g.fillStyle=fg;g.font='italic 800 43px Arial Narrow,Arial';g.fillText(text,256,isOwner?91:70);
   const tex=new T.CanvasTexture(c);
-  const s=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false}));
-  s.scale.set(3.8,0.72,1);
-  return {sprite:s,canvas:c,ctx:g,tex};
+  const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false}));
+  sprite.scale.set(3.8,isOwner?1.02:.78,1);
+  return {sprite,canvas:c,ctx:g,tex,isOwner};
 }
-function updateNameSprite(obj,text,bg='#14224a',fg='#fff'){
-  const g=obj.ctx;g.clearRect(0,0,512,96);
-  g.fillStyle=bg;g.globalAlpha=0.88;g.fillRect(10,12,492,72);
-  g.globalAlpha=1;g.strokeStyle='#00d2ff';g.lineWidth=4;g.strokeRect(10,12,492,72);
-  g.fillStyle=fg;g.font='italic 800 46px Arial Narrow,Arial';g.textAlign='center';g.textBaseline='middle';
-  g.fillText(text,256,50);
-  obj.tex.needsUpdate=true;
+function updateNameSprite(obj,text,bg='#14224a',fg='#fff',isOwner=obj.isOwner){
+  const g=obj.ctx;g.clearRect(0,0,512,140);
+  g.fillStyle=bg;g.globalAlpha=.9;g.fillRect(10,8,492,124);
+  g.globalAlpha=1;g.strokeStyle=isOwner?'#ffd400':'#00d2ff';g.lineWidth=4;g.strokeRect(10,8,492,124);
+  g.textAlign='center';g.textBaseline='middle';
+  if(isOwner){g.fillStyle='#ffd400';g.font='italic 900 30px Arial';g.fillText('★ OWNER ★',256,39);}
+  g.fillStyle=fg;g.font='italic 800 43px Arial Narrow,Arial';g.fillText(text,256,isOwner?91:70);
+  obj.isOwner=isOwner;obj.sprite.scale.y=isOwner?1.02:.78;obj.tex.needsUpdate=true;
 }
 
 // ---------- world generation ----------
@@ -230,6 +254,7 @@ function spot(min,f){for(let i=0;i<60;i++){const x=(rnd()-.5)*(BOUND*1.82),z=(rn
 const pick=a=>a[Math.floor(rnd()*a.length)];
 
 function spawnDriveableCar(x,z,yaw,carCol,withRamp=false){
+  return; // Cars removed: the game is bike/scooter-only.
   const L=11,W=4.2,H=2.15;
   if(withRamp)RMP.push([x,z,yaw,L,W,H]);
   const g=new T.Group();g.rotation.order='YXZ';
@@ -448,8 +473,8 @@ rp.eyeSlit.position.set(0,.03,.17);rp.bandana.position.set(0,-.07,.1);
 rp.collar.rotation.x=1.5708;
 rp.headGroup.add(rp.head,rp.helmetShell,rp.chin,rp.vent,rp.peak,rp.goggleFrame,rp.goggles,rp.goggleStrap,rp.capDome,rp.capBrim,rp.beanie,rp.beanieRim,rp.bala,rp.eyeSlit,rp.bandana);
 scene.add(rp.headGroup);
-const myTag=makeNameSprite(username,'#0b1020','#00d2ff');
-scene.add(myTag.sprite);
+const myTag=makeNameSprite(username,'#0b1020','#00d2ff',ownerMode);
+scene.add(myTag.sprite);myTag.sprite.visible=ownerTag;
 
 function applyRiderStyle(){
   const h=hatStyle;
@@ -473,41 +498,35 @@ const myId='p_'+Math.random().toString(36).slice(2,9);
 let bc=null,netSocket=null,netStatus='offline';
 const peers=new Map(); // id -> {id,name,x,y,z,h,col,mesh,tag,isBot,botT,botSpeed}
 
-function makePeerMesh(name,col){
-  // Copy the currently equipped player rig, but give each peer independent materials.
+function peerColourData(){const out={};for(const [k,m] of Object.entries(bm))if(m&&m.color)out[k]=m.color.getHex();return out;}
+function makePeerMesh(name,col,colors={},isOwner=false){
   pose();bike.updateMatrixWorld(true);scene.updateMatrixWorld(true);
-  const palette=[col,0xffffff,0x263244,0x171717,0xf4f4f4,0xffd166,0x111111];
-  const recolour=(root)=>{
-    root.traverse(o=>{
-      if(!o.isMesh||!o.material)return;
-      const setMat=(src)=>{
-        const m=src.clone();
-        if(src===bm.body||src===bm.plate)m.color.setHex(palette[0]);
-        else if(src===bm.jersey||src===bm.helmet)m.color.setHex(palette[5]);
-        else if(src===bm.pants||src===bm.frame)m.color.setHex(palette[2]);
-        else if(src===bm.glove||src===bm.visor)m.color.setHex(palette[1]);
-        return m;
-      };
-      o.material=Array.isArray(o.material)?o.material.map(setMat):setMat(o.material);
-    });
-  };
-  const g=new T.Group(),bikeCopy=bike.clone(true);
+  const g=new T.Group(),bikeCopy=bike.clone(true),riderGroup=new T.Group();
   bikeCopy.position.set(0,0,0);bikeCopy.rotation.set(0,0,0);bikeCopy.scale.set(1,1,1);bikeCopy.matrix.identity();bikeCopy.matrixAutoUpdate=true;
+  const materialKeys=new Map(Object.entries(bm).map(([k,m])=>[m,k]));
+  const recolour=root=>root.traverse(o=>{if(!o.isMesh||!o.material)return;const setMat=src=>{const m=src.clone();const key=materialKeys.get(src);if(key){m.userData.peerMaterialKey=key;if(colors[key]!=null)m.color.setHex(Number(colors[key]));else if(key==='body')m.color.setHex(col);}return m;};o.material=Array.isArray(o.material)?o.material.map(setMat):setMat(o.material);});
   recolour(bikeCopy);bikeCopy.visible=true;g.add(bikeCopy);
   const inv=bike.matrixWorld.clone().invert();
-  const riderSources=[rp.torso,rp.chest,rp.backPack,rp.belt,rp.neck,rp.collar,rp.pelvis,rp.headGroup,
-    ...shoulders,...elbows,...knees,...lm,...hands,...boots];
-  riderSources.forEach(src=>{
-    src.updateMatrixWorld(true);
-    const copy=src.clone(true);
-    const local=new T.Matrix4().multiplyMatrices(inv,src.matrixWorld);
-    copy.matrixAutoUpdate=false;copy.matrix.copy(local);copy.matrixWorldNeedsUpdate=true;
-    recolour(copy);copy.visible=true;g.add(copy);
-  });
-  const tag=makeNameSprite(name,'#14224a','#'+new T.Color(col).getHexString());
-  tag.sprite.position.set(0,3.25,0);g.add(tag.sprite);scene.add(g);
-  return {mesh:g,tag,bike:bikeCopy};
+  let headCopy=null;const riderSources=[rp.torso,rp.chest,rp.backPack,rp.belt,rp.neck,rp.collar,rp.pelvis,rp.headGroup,...shoulders,...elbows,...knees,...lm,...hands,...boots];
+  riderSources.forEach(src=>{src.updateMatrixWorld(true);const copy=src.clone(true);if(src===rp.headGroup)headCopy=copy;const local=new T.Matrix4().multiplyMatrices(inv,src.matrixWorld);copy.matrixAutoUpdate=false;copy.matrix.copy(local);copy.matrixWorldNeedsUpdate=true;recolour(copy);copy.visible=true;riderGroup.add(copy);});
+  g.add(riderGroup);
+  const tag=makeNameSprite(name,'#14224a','#'+new T.Color(col).getHexString(),isOwner);
+  tag.sprite.position.set(0,isOwner?3.65:3.25,0);g.add(tag.sprite);scene.add(g);
+  return {mesh:g,tag,bike:bikeCopy,rider:riderGroup,head:headCopy};
 }
+function applyPeerState(peer,d){
+  if(d.colors&&typeof d.colors==='object'){
+    peer.colors=d.colors;
+    // Material copies retain their source key so every outfit part can be updated consistently.
+    peer.mesh.traverse(o=>{if(!o.isMesh||!o.material)return;const update=m=>{const k=m.userData.peerMaterialKey;if(k&&d.colors[k]!=null)m.color.setHex(Number(d.colors[k]));return m;};o.material=Array.isArray(o.material)?o.material.map(update):update(o.material);});
+  }
+  peer.rx=Number(d.rx)||0;peer.ragdoll=!!d.ragdoll;peer.onFoot=!!d.onFoot;peer.air=!!d.air;
+  peer.ragRx=Number(d.ragRx)||0;peer.ragRy=Number(d.ragRy)||0;peer.ragRz=Number(d.ragRz)||0;peer.hatStyle=d.hatStyle||peer.hatStyle||'helmet';peer.faceStyle=d.faceStyle||peer.faceStyle||'open';if(peer.head){const v=peer.head.children;for(let i=1;i<=7;i++)v[i].visible=peer.hatStyle==='helmet';v[8].visible=v[9].visible=peer.hatStyle==='cap';v[10].visible=v[11].visible=peer.hatStyle==='beanie';v[12].visible=v[13].visible=peer.faceStyle==='balaclava';v[14].visible=peer.faceStyle==='bandana';}
+  peer.ragX=Number(d.ragX)||0;peer.ragY=Number(d.ragY)||0;peer.ragZ=Number(d.ragZ)||0;
+  peer.owner=!!d.owner;
+  if(peer.tag.isOwner!==peer.owner)updateNameSprite(peer.tag,peer.name,'#14224a','#'+new T.Color(peer.col).getHexString(),peer.owner);
+}
+
 function spawnCampaignBots(){
   const bots=[
     {id:'bot_1',name:'Riley_UK',col:0x00d2ff,botT:0.4,botSpeed:0.16},
@@ -536,6 +555,7 @@ function sendNet(data){
   return false;
 }
 function disconnectRoom(){
+  serverOwnerAuthed=false;serverOwnerStatus='Not authenticated';
   if(netSocket){
     try{sendNet({type:'leave'});netSocket.close(1000,'left room');}catch(_){}
     netSocket=null;
@@ -560,11 +580,30 @@ function connectRoom(code){
     netSocket=new WebSocket(url);
     netSocket.onopen=()=>{
       netStatus='joining';
-      sendNet({type:'join',id:myId,name:username,room:roomCode,map:MK,col:bm.body.color.getHex()});
+      sendNet({type:'join',id:myId,name:username,room:roomCode,map:MK,col:bm.body.color.getHex(),colors:peerColourData(),bikeStyle,hatStyle,faceStyle,owner:ownerMode});
     };
     netSocket.onmessage=(ev)=>{
       let d;try{d=JSON.parse(ev.data)}catch(_){return}
       if(d.type==='joined'){netStatus='online';msg('JOINED '+roomCode+' · '+MAPS[MK].n,2.5);return;}
+      if(d.type==='owner_authenticated'){serverOwnerAuthed=true;serverOwnerStatus='Owner server access verified';updateNameSprite(myTag,username,'#0b1020','#00d2ff',true);msg('SERVER OWNER AUTHENTICATED',3);if($('panel')&&!$('panel').classList.contains('hide'))panel('owner');return;}
+      if(d.type==='admin_ok'){msg('SERVER ACTION CONFIRMED: '+String(d.action||'').toUpperCase(),2.5);return;}
+      if(d.type==='admin_error'){serverOwnerAuthed=false;serverOwnerStatus=d.message||'Owner authentication failed';msg(serverOwnerStatus,4);if($('panel')&&!$('panel').classList.contains('hide'))panel('owner');return;}
+      if(d.type==='admin_event'){
+        if(d.action==='announce'){msg('OWNER: '+(d.message||''),5);addChatLine('OWNER ANNOUNCEMENT',d.message||'');return;}
+        if(d.action==='kick'){msg(d.message||'Removed by room owner.',4);return;}
+        if(d.targetId===myId){
+          if(d.action==='freeze')serverForcedFrozen=true;
+          if(d.action==='unfreeze')serverForcedFrozen=false;
+          if(d.action==='jail'){serverForcedJailed=true;serverForcedFrozen=false;P.x=0;P.y=45;P.z=0;P.ragdoll=false;P.onFoot=true;}
+          if(d.action==='return'){serverForcedJailed=false;serverForcedFrozen=false;P.x=0;P.y=0;P.z=0;}
+        }
+        if(d.state&&d.state.id)upsertPeer(d.state);
+        if(d.targetId&&d.action==='freeze')ownerFreeze.add(d.targetId);
+        if(d.targetId&&d.action==='unfreeze')ownerFreeze.delete(d.targetId);
+        if(d.targetId&&d.action==='jail')ownerJailed.add(d.targetId);
+        if(d.targetId&&d.action==='return')ownerJailed.delete(d.targetId);
+        msg('OWNER ACTION: '+String(d.action||'').toUpperCase(),2.5);return;
+      }
       if(d.type==='error'){
         msg(d.message||'Could not join server.',5);
         if(d.code==='MAP_MISMATCH')msg('SERVER NOT AVAILABLE — go to '+(MAPS[d.map]?.n||d.map)+' to join this code.',6);
@@ -588,11 +627,11 @@ function upsertPeer(d){
   if(!d||!d.id||d.id===myId)return;
   if(d.map!==MK)return;
   if(!peers.has(d.id)){
-    const pm=makePeerMesh(d.name||'Rider',d.col||0xff6a1a);
-    peers.set(d.id,{id:d.id,name:d.name||'Rider',x:d.x||0,y:d.y||0,z:d.z||0,h:d.h||0,col:d.col||0xff6a1a,mesh:pm.mesh,tag:pm.tag,isBot:false,lastSeen:Date.now(),map:d.map});
+    const pm=makePeerMesh(d.name||'Rider',d.col||0xff6a1a,d.colors||{},!!d.owner);
+    peers.set(d.id,{id:d.id,name:d.name||'Rider',x:d.x||0,y:d.y||0,z:d.z||0,h:d.h||0,col:d.col||0xff6a1a,mesh:pm.mesh,tag:pm.tag,bike:pm.bike,rider:pm.rider,head:pm.head,isBot:false,lastSeen:Date.now(),map:d.map});
   }
   const peer=peers.get(d.id);
-  peer.name=d.name||peer.name;peer.x=Number(d.x)||0;peer.y=Number(d.y)||0;peer.z=Number(d.z)||0;peer.h=Number(d.h)||0;peer.lastSeen=Date.now();
+  const nextName=d.name||peer.name;if(nextName!==peer.name){peer.name=nextName;updateNameSprite(peer.tag,peer.name,'#14224a','#'+new T.Color(peer.col).getHexString(),peer.owner);}peer.x=Number(d.ragdoll?d.ragX:d.x)||0;peer.y=Number(d.ragdoll?d.ragY:d.y)||0;peer.z=Number(d.ragdoll?d.ragZ:d.z)||0;peer.h=Number(d.h)||0;peer.col=d.col||peer.col;peer.lastSeen=Date.now();applyPeerState(peer,d);
 }
 // ---------- pose ----------
 function pose(){
@@ -755,7 +794,7 @@ const keys={};
 function msg(t,d=1.6){$('msg').textContent=t;P.msgT=d}
 
 function triggerWipeout(title,sub){
-  if(P.ragdoll)return;
+  if(P.ragdoll||ownerGodMode)return;
   P.ragdoll=true;P.ragTimer=0;P.onFoot=false;P.inCar=null;
   P.ragX=P.x;P.ragY=P.y+1.4;P.ragZ=P.z;
   const ang=Math.random()*Math.PI*2,spd=55+Math.random()*58;
@@ -837,7 +876,7 @@ function detectInputType(){
   const help=$('help');
   if(help)help.innerHTML=connected
     ?'LEFT STICK Steer · RIGHT STICK Look Around · RT Gas · LT Reverse<br>LB Brake · Y / △ Wheelie · X / □ Superman<br>A / X Jump · B / ○ Nitro · MENU Pause'
-    :'Hold W to accelerate · Hold S to reverse · Release to stop · A/D steer<br>1x Space Hop · 2x Space Jump off/on bike · L = Spawn bike on you (walking)<br>F Enter/Exit car · G Garage · B Shop · Esc Menu';
+    :'Hold W to accelerate · Hold S to reverse · Release to stop · A/D steer<br>1x Space Hop · 2x Space Jump off/on bike · L = Spawn bike on you (walking)<br>F Get off bike · Enter Chat · B Shop · O Settings · Esc Menu · T Owner Panel';
   const tc=$('touchControls');if(tc)tc.style.display=touch&&!connected&&mode=='play'?'flex':'none';
   const hint=$('inputmode');if(hint&&touch)hint.textContent='INPUT: PHONE / TOUCH';
   const dh=$('deathpadhelp');if(dh)dh.classList.toggle('hide',!connected);
@@ -892,12 +931,19 @@ function showTutorial(){
   $('tutorialtext').innerHTML='<b>Driving</b><br>Left stick / D-pad steers. RT accelerates and LT reverses. LB brakes. A / X hops; press twice quickly to get on or off the bike.<br><br><b>Stunts</b><br>Use RT / LT while airborne for flips. Y / △ wheelies, RB stands up, and X / □ performs the Superman pose.<br><br><b>Other controls</b><br>B / ○ uses nitro. Press the MENU button for Settings, Leave or Tutorial. On keyboard: hold W to accelerate, hold S to reverse (release to stop), A/D to steer, Space to hop, R for nitro, Esc for menu.';
   $('tutorialpop').classList.remove('hide');
 }
-$('padSettings').onclick=()=>{ $('padmenu').classList.add('hide');panel('rider'); };
+$('padSettings').onclick=()=>{ $('padmenu').classList.add('hide');panel('settings'); };
+$('padGarage').onclick=()=>{ $('padmenu').classList.add('hide');panel('rider'); };
+$('padShop').onclick=()=>{ $('padmenu').classList.add('hide');panel('shop'); };
 $('padFreeRoam').onclick=()=>{ $('padmenu').classList.add('hide');disconnectRoom();start('free');msg('FREE ROAM',1.5); };
 $('padLeave').onclick=()=>{ $('padmenu').classList.add('hide');toMenu(); };
 $('padTutorial').onclick=()=>{ $('padmenu').classList.add('hide');showTutorial(); };
 $('padResume').onclick=()=>{$('padmenu').classList.add('hide');};
 $('tutorialClose').onclick=()=>{$('tutorialpop').classList.add('hide');};
+
+function addChatLine(name,text){const log=$('chatlog');if(!log)return;const d=document.createElement('div');const b=document.createElement('b');b.textContent=name+': ';const span=document.createElement('span');span.textContent=text;d.append(b,span);log.appendChild(d);log.scrollTop=log.scrollHeight;}
+$('chatClose').onclick=()=> $('chatbox').classList.add('hide');
+$('chatform').addEventListener('submit',e=>{e.preventDefault();const v=$('chatinput').value.trim().slice(0,180);if(!v)return;addChatLine(username,v);$('chatbubble').textContent=v;$('chatbubble').style.display='block';setTimeout(()=>{$('chatbubble').style.display='none';},2600);$('chatinput').value='';});
+
 function setupTouchControls(){
   document.querySelectorAll('#touchControls [data-key]').forEach(btn=>{
     const code=btn.dataset.key;
@@ -926,19 +972,20 @@ addEventListener('keydown',e=>{
   if(e.target&&(e.target.tagName==='INPUT'))return;
   if(e.repeat)return;
   keys[e.code]=1;initAudio();
+  if(e.code==='Enter'&&mode==='play'&&!$('chatbox').classList.contains('hide'))return;
+  if(e.code==='Enter'&&mode==='play'){e.preventDefault();$('chatbox').classList.remove('hide');$('chatinput').focus();return;}
+  if(e.code==='Escape'&&mode==='play'&&!$('chatbox').classList.contains('hide')){$('chatbox').classList.add('hide');return;}
   if(e.code==='Escape'&&mode==='play'){e.preventDefault();if($('padmenu').classList.contains('hide'))openPadMenu();else $('padmenu').classList.add('hide');return;}
   if(mode=='play'&&!P.ragdoll){
     if(['Space','ArrowUp','ArrowDown','ControlLeft'].includes(e.code))e.preventDefault();
     if(e.code=='KeyL'&&P.onFoot){recallBikeHere();return;}
     if(e.code=='Space')handleSpaceAction();
-    if(e.code=='KeyF'){
-      if(P.inCar!==null||P.onFoot)toggleCarOrBike();
-      else{const ci=nearestCarIdx(6.5);if(ci!==-1){P.inCar=ci;P.onFoot=false;P.sp=0;msg('GOT IN CAR!',1.4);}}
-    }
+    if(e.code=='KeyF'){if(P.onFoot)toggleCarOrBike();}
     if(e.code=='KeyQ'&&!P.onFoot&&P.inCar===null){P.standTgt=P.standTgt>.5?0:1;msg(P.standTgt?'STANDING UP!':'SITTING',1.0);}
     if(e.code=='KeyR'&&P.cool<=0){P.nitro=4.0;P.cool=nitroCdBase;msg('NITROUS BOOST!')}
     if(e.code=='KeyB')panel('shop');
-    if(e.code=='KeyG')panel('rider');
+    if(e.code=='KeyO')panel('settings');
+    if(e.code=='KeyT'&&ownerMode)panel('owner');
   }
 });
 addEventListener('keyup',e=>keys[e.code]=0);
@@ -955,6 +1002,10 @@ for(const a of['position','s','a','c'])pg.attributes[a].needsUpdate=true}
 
 let netTimer=0;
 function update(dt){
+  if(serverForcedFrozen||serverForcedJailed){
+    keys.KeyW=keys.KeyS=keys.KeyA=keys.KeyD=keys.ShiftLeft=keys.ControlLeft=0;
+    if(serverForcedJailed){P.x=0;P.y=45;P.z=0;}
+  }
   pollGamepad();
   // Floating cash animation & pickup
   const nowS=performance.now()*0.003;
@@ -983,14 +1034,14 @@ function update(dt){
   netTimer+=dt;
   if(netSocket&&netSocket.readyState===WebSocket.OPEN&&netStatus==='online'&&mode==='play'&&gm==='online'&&netTimer>0.05){
     netTimer=0;
-    sendNet({type:'state',id:myId,name:username,map:MK,x:P.x,y:P.y,z:P.z,h:P.h,col:bm.body.color.getHex()});
+    sendNet({type:'state',id:myId,name:username,map:MK,x:P.x,y:P.y,z:P.z,h:P.h,col:bm.body.color.getHex(),colors:peerColourData(),bikeStyle,hatStyle,faceStyle,owner:ownerMode,rx:P.rx,air:P.air,onFoot:P.onFoot,ragdoll:P.ragdoll,ragX:P.ragX,ragY:P.ragY,ragZ:P.ragZ,ragRx:P.ragRx,ragRy:P.ragRy,ragRz:P.ragRz});
   }
   // Only real players remain in online lobbies. Stale players are removed.
   const nowMs=Date.now();
   for(const [id,p] of peers){
     if(p.isBot){removePeer(id);continue;}
     if(nowMs-p.lastSeen>6000){removePeer(id);continue;}
-    p.mesh.position.set(p.x,p.y,p.z);p.mesh.rotation.y=p.h;
+    p.mesh.position.set(p.x,p.y,p.z);p.mesh.rotation.y=p.h;if(p.bike){p.bike.visible=!p.ragdoll&&!p.onFoot;p.bike.rotation.x=p.ragdoll?0:p.rx;}if(p.rider){p.rider.rotation.set(p.ragdoll?p.ragRx:(p.onFoot?0:p.rx),p.ragdoll?p.ragRy:0,p.ragdoll?p.ragRz:0);p.rider.position.set(0,p.ragdoll?0:0,0);}p.tag.sprite.position.y=p.ragdoll?2.1:(p.owner?3.65:3.25);
   }
 
   // Spectating mode
@@ -1027,12 +1078,14 @@ function update(dt){
     car.wheels.forEach(w=>w.rotation.x+=car.sp*dt*2.2);
     P.x=car.x;P.z=car.z;P.y=car.y;P.h=car.h;P.sp=car.sp;
     $('prompt').classList.remove('hide');$('prompt').textContent='DRIVING CAR · W Gas · S Reverse · F / 2x Space Exit';
-    $('tricks').textContent=rev?'REVERSING':'';$('spd').innerHTML=Math.round(Math.abs(car.sp)*2.23694)+'<small> mph</small>';
+    $('tricks').textContent=rev?'REVERSING':'';$('spd').innerHTML=Math.round(Math.abs(car.sp)*(speedUnit==='mph'?2.23694:3.6))+'<small> '+speedUnit+'</small>';
     updateAudio(Math.abs(car.sp),thr,brk,P.nitro);return;
   }
 
+  if(ownerFly&&ownerMode){const f=Number(!!thr)-Number(!!rev),side=Number(!!st);const pitch=Math.max(-1.15,Math.min(1.15,cameraPitch));const horizontal=Math.cos(pitch);P.x+=Math.sin(P.h)*f*22*dt*horizontal+Math.cos(P.h)*side*16*dt;P.z+=Math.cos(P.h)*f*22*dt*horizontal-Math.sin(P.h)*side*16*dt;P.y+=Math.sin(pitch)*f*22*dt+((k.Space?1:0)-(k.ShiftLeft?1:0))*18*dt;P.y=Math.max(2,Math.min(180,P.y));P.sp=f*22;P.onFoot=true;P.air=false;P.walkSp=Math.abs(P.sp);$('prompt').classList.remove('hide');$('prompt').textContent='OWNER FLY · WASD move · aim camera to climb/dive · Space/Shift vertical';$('spd').innerHTML=Math.round(Math.abs(P.sp))+'<small> fly</small>';updateAudio(0,false,false,0);return;}
+
   if(P.onFoot){
-    const wMax=P.nitro>0?18:9.5,moveF=(thr?1:0)-(rev?1:0);
+    const wMax=(P.nitro>0?18:9.5)*(ownerMode?ownerSpeed:1),moveF=(thr?1:0)-(rev?1:0);
     if(st!==0)P.h-=st*dt*2.6;
     const fx=Math.sin(P.h),fz=Math.cos(P.h);
     P.walkSp=moveF*wMax;
@@ -1045,12 +1098,12 @@ function update(dt){
     if(ci!==-1)$('prompt').textContent='Press F to GET IN CAR · L to Spawn Bike';
     else if(dBike<8)$('prompt').textContent='Press F / 2x Space / L for Bike';
     else $('prompt').textContent='ON FOOT · WASD Walk · L = Spawn Bike Here';
-    $('tricks').textContent='';$('spd').innerHTML=Math.round(Math.abs(P.walkSp)*2.23694)+'<small> mph</small>';
+    $('tricks').textContent='';$('spd').innerHTML=Math.round(Math.abs(P.walkSp)*(speedUnit==='mph'?2.23694:3.6))+'<small> '+speedUnit+'</small>';
     updateAudio(0,false,false,0);return;
   }
 
   $('prompt').classList.add('hide');
-  const fx=Math.sin(P.h),fz=Math.cos(P.h),gh0=hgt(P.x,P.z),topMs=getTopMs(),mx=P.nitro>0?topMs*1.45:topMs;
+  const fx=Math.sin(P.h),fz=Math.cos(P.h),gh0=hgt(P.x,P.z),topMs=getTopMs()*(ownerMode?ownerSpeed:1),mx=P.nitro>0?topMs*1.45:topMs;
   brkMat.color.setHex(brk?0xff1a1a:0x550000);P.stand+=(P.standTgt-P.stand)*Math.min(1,9*dt);
   const doOne=!!k.KeyE,doNo=!!k.KeyF,doNac=!!k.KeyC,doSup=!!k.KeyP&&P.air;
   P.trickOneH+=((doOne&&!doNo?1:0)-P.trickOneH)*Math.min(1,10*dt);P.trickNoH+=((doNo?1:0)-P.trickNoH)*Math.min(1,10*dt);
@@ -1122,7 +1175,7 @@ function update(dt){
     $('lap').textContent='Lap '+(lapsDone+1)+' · '+P.t.toFixed(1)+'s · Best '+(P.best?P.best.toFixed(2)+'s':'--');
   } else $('lap').textContent=(gm=='online'?'Online Room: '+roomCode+' · ':'')+(eggCollected?'Egg Found! ':'SE Corner = $1,000 Egg · ')+'G = Garage';
   $('cash').textContent='$'+money.toLocaleString();$('topcash').textContent='$'+money.toLocaleString();
-  $('spd').innerHTML=Math.round(Math.abs(P.sp)*2.23694)+'<small> mph</small>';
+  $('spd').innerHTML=Math.round(Math.abs(P.sp)*(speedUnit==='mph'?2.23694:3.6))+'<small> '+speedUnit+'</small>';
   $('nf').style.width=(P.nitro>0?P.nitro/4*100:Math.max(0,100-P.cool/nitroCdBase*100))+'%';
   $('nt').textContent=P.nitro>0?'NITROUS ACTIVE':P.cool>0?'Nitrous ready in '+Math.ceil(P.cool)+'s':'Nitrous ready (R)';
   updateAudio(P.sp,thr,brk,P.nitro);
@@ -1149,7 +1202,7 @@ function cams(dt,t){
     pos.y=Math.max(pos.y,hgt(pos.x,pos.z)+2);cam.position.lerp(pos,Math.min(1,6*dt));cam.lookAt(tgt);cam.fov+=(78-cam.fov)*.1;cam.updateProjectionMatrix();
   } else if(mode=='play'){
     cy_+=(Math.atan2(Math.sin(P.h-cy_),Math.cos(P.h-cy_)))*Math.min(1,10*dt);
-    const d=P.onFoot?5.2:(P.inCar!==null?9.5:7.1);
+    const d=(P.onFoot?5.2:(P.inCar!==null?9.5:7.1))/Math.max(.7,Math.min(1.5,cameraZoom));
     const pos=v(P.x-Math.sin(cy_)*d,P.y+(P.onFoot?2.4:3.05)+cameraPitch*5,P.z-Math.cos(cy_)*d);
     pos.y=Math.max(pos.y,hgt(pos.x,pos.z)+1);cam.position.lerp(pos,Math.min(1,10*dt));
     cam.lookAt(P.x+Math.sin(cy_)*4.2,P.y+(P.onFoot?1.35:1.45)-cameraPitch*3.5,P.z+Math.cos(cy_)*4.2);
@@ -1162,17 +1215,109 @@ function cams(dt,t){
 }
 let last=performance.now();
 setInterval(()=>{const now=performance.now(),dt=Math.min(.05,(now-last)/1000||.016);last=now;if(mode=='play')update(dt);place();parts(dt);cams(dt,now);R.render(scene,cam);},16);
+function refreshOnlineCount(){const count=Array.from(peers.values()).filter(pr=>!pr.isBot).length+(mode==='play'&&gm==='online'?1:0);const el=$('onlineCount');if(el)el.textContent=count+' ONLINE';}
+setInterval(refreshOnlineCount,1000);
 
 // ---------- panels: Maps, Shop, Garage, Online Co-op ----------
 const ROWS=[['body','Bike colour'],['frame','Bike frame'],['seat','Bike seat'],['tire','Tyres'],['plate','Number plate'],['jersey','Jersey'],['pants','Pants'],['helmet','Helmet / Hat'],['visor','Visor'],['glove','Gloves']];
+function resetAllProgress(){
+  if(!confirm('Reset ALL game progress, money, bike unlocks, upgrades, customisation and settings? This cannot be undone.'))return;
+  money=0;ownedMotors=['m1'];activeMotor='m1';permBoost=0;nitroCdBase=10;lapsDone=0;
+  rainbowMode=false;customColors={};username='Jaxon';num=76;bikeStyle='mx';hatStyle='helmet';faceStyle='open';
+  lessFPS=false;screenShake=true;showHints=true;speedUnit='mph';cameraZoom=1;musicVolume=70;snowOn=false;ownerGodMode=false;ownerMode=false;
+  R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;$('help').style.display='';
+  localStorage.removeItem('mxbx_v7');saveData();$('chipname').textContent=username;$('cn').textContent=num;$('topcash').textContent='$0';
+  if(typeof applySavedColors==='function')applySavedColors();else randomColors();
+  reset();place();msg('ALL GAME PROGRESS RESET',2);panel('settings');
+}
 function panel(t){
   const p=$('panel');p.classList.remove('hide');p.innerHTML='';
   const hdr=document.createElement('h2');
-  const titles={maps:'Choose Map',shop:'Shop · $'+money.toLocaleString(),rider:'Garage',online:'Online Multiplayer'};
+  const titles={maps:'Choose Map',shop:'Shop · $'+money.toLocaleString(),rider:'Garage',online:'Online Multiplayer',settings:'Settings',owner:'Owner Panel'};
   hdr.innerHTML='<span>'+titles[t]+'</span><button class="optbtn" id="pclose">X</button>';
   p.appendChild(hdr);$('pclose').onclick=()=>p.classList.add('hide');
 
-  if(t=='maps'){
+  if(t==='settings'){
+    const card=(title)=>{const d=document.createElement('div');d.className='setting-card';d.style.cssText='background:#101b32;border:1px solid #34496c;border-radius:10px;padding:12px;margin:10px 0';const h=document.createElement('h3');h.textContent=title;d.appendChild(h);p.appendChild(d);return d;};
+    const line=(parent,label,control)=>{const r=document.createElement('div');r.className='setting-line';r.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0';const a=document.createElement('span');a.textContent=label;r.append(a,control);parent.appendChild(r);};
+    const toggle=(parent,label,get,set)=>{const b=document.createElement('button');b.className='optbtn'+(get()?' on':'');b.textContent=get()?'ON':'OFF';b.onclick=()=>{set(!get());b.textContent=get()?'ON':'OFF';b.classList.toggle('on',get());saveData();};line(parent,label,b);};
+    let c=card('PERFORMANCE');
+    toggle(c,'Less FPS mode (better for slower devices)',()=>lessFPS,v=>{lessFPS=v;R.setPixelRatio(lessFPS?Math.min(devicePixelRatio,.75):Math.min(devicePixelRatio,2));R.shadowMap.enabled=!lessFPS;});
+    toggle(c,'Dynamic shadows',()=>R.shadowMap.enabled,v=>{R.shadowMap.enabled=v&&!lessFPS;});
+    toggle(c,'Screen shake effects',()=>screenShake,v=>screenShake=v);
+    c=card('GAMEPLAY & DISPLAY');
+    toggle(c,'Show control hints',()=>showHints,v=>{showHints=v;$('help').style.display=v?'':'none';});
+    const unit=document.createElement('button');unit.className='optbtn';unit.textContent=speedUnit.toUpperCase();unit.onclick=()=>{speedUnit=speedUnit==='mph'?'km/h':'mph';unit.textContent=speedUnit.toUpperCase();saveData();};line(c,'Speed display',unit);
+    const zoom=document.createElement('input');zoom.type='range';zoom.min='.7';zoom.max='1.5';zoom.step='.05';zoom.value=cameraZoom;zoom.oninput=()=>{cameraZoom=Number(zoom.value);saveData();};line(c,'Camera distance',zoom);
+    const vol=document.createElement('input');vol.type='range';vol.min='0';vol.max='100';vol.value=musicVolume;vol.oninput=()=>{musicVolume=Number(vol.value);if(typeof engMaster!=='undefined'&&engMaster&&typeof ac!=='undefined'&&ac)engMaster.gain.setTargetAtTime(musicVolume/100*.14,ac.currentTime,.08);saveData();};line(c,'Engine volume',vol);
+    c=card('GARAGE');
+    const garageBtn=document.createElement('button');garageBtn.className='map on';garageBtn.textContent='🏍 OPEN GARAGE & CUSTOMISE BIKE';garageBtn.onclick=()=>panel('rider');c.appendChild(garageBtn);
+    c=card('WORLD EFFECTS');
+    toggle(c,'Snow particles',()=>snowOn,v=>{snowOn=v;snowPoints.visible=v;msg(v?'Snow particles enabled':'Snow particles disabled');});
+    c=card('RESET GAME');
+    const resetBtn=document.createElement('button');resetBtn.className='map';resetBtn.textContent='RESET ALL GAME PROGRESS';resetBtn.onclick=resetAllProgress;c.appendChild(resetBtn);
+    const warning=document.createElement('p');warning.className='note';warning.textContent='This resets money, bike unlocks, upgrades, rider customisation and settings. This cannot be undone.';c.appendChild(warning);
+    c=card('OWNER ACCESS');
+    const note=document.createElement('p');note.className='note';note.textContent='Enter your owner code to unlock the Owner Panel.';c.appendChild(note);
+    const codeRow=document.createElement('div');codeRow.className='code-box';codeRow.innerHTML='<input type="password" id="ownerCodeInput" placeholder="Owner code"><button class="buybtn" id="ownerUnlockBtn">UNLOCK</button>';c.appendChild(codeRow);
+    $('ownerUnlockBtn').onclick=()=>{const val=($('ownerCodeInput').value||'').trim().toLowerCase();if(val==='jaxon2026webs'||val==='jaxonownsthegame'){ownerMode=true;updateNameSprite(myTag,username,'#0b1020','#00d2ff',true);msg('OWNER PANEL UNLOCKED');panel('settings');}else msg('Incorrect owner code',1.4);};
+    if(ownerMode){const open=document.createElement('button');open.className='map on';open.textContent='👑 OPEN OWNER PANEL';open.style.marginTop='10px';open.onclick=()=>panel('owner');c.appendChild(open);}
+  } else if(t==='owner'){
+    if(!ownerMode){const m=document.createElement('p');m.textContent='Owner access required.';p.appendChild(m);return;}
+    const card=(title)=>{const d=document.createElement('div');d.style.cssText='background:#101b32;border:1px solid #34496c;border-radius:9px;padding:11px;margin:10px 0';const h=document.createElement('h3');h.textContent=title;d.appendChild(h);p.appendChild(d);return d;};
+    const line=(box,label,control)=>{const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;flex-wrap:wrap';const a=document.createElement('span');a.textContent=label;r.append(a,control);box.appendChild(r);};
+    const btn=(box,label,fn,active=false)=>{const b=document.createElement('button');b.className='optbtn'+(active?' on':'');b.textContent=label;b.onclick=fn;box.appendChild(b);return b;};
+    const input=(type,value)=>{const i=document.createElement('input');i.type=type;i.value=value;i.style.maxWidth='145px';return i;};
+    const players=[...peers.values()].filter(x=>!x.isBot);
+    let c=card('👑 OWNER STATUS & MOVEMENT');
+    const tag=btn(c,'OWNER TAG: '+(ownerTag?'ON':'OFF'),()=>{ownerTag=!ownerTag;myTag.sprite.visible=ownerTag;panel('owner');},ownerTag);
+    btn(c,'GOD MODE: '+(ownerGodMode?'ON':'OFF'),()=>{ownerGodMode=!ownerGodMode;panel('owner');},ownerGodMode);
+    btn(c,'FLY MODE: '+(ownerFly?'ON':'OFF'),()=>{ownerFly=!ownerFly;P.vy=0;msg(ownerFly?'FLY ENABLED · WASD + CAMERA':'FLY DISABLED');panel('owner');},ownerFly);
+    const sp=input('number',ownerSpeed);sp.min='.2';sp.max='8';sp.step='.1';line(c,'Movement multiplier',sp);btn(c,'APPLY SPEED',()=>{ownerSpeed=Math.max(.2,Math.min(8,Number(sp.value)||1));panel('owner');});
+    c=card('💰 ECONOMY & REWARDS');
+    const amount=input('number','1000');amount.min='0';amount.step='1';line(c,'Amount ($)',amount);
+    btn(c,'GIVE MYSELF MONEY',()=>{const n=Math.max(0,Math.floor(Number(amount.value)||0));addMoney(n,'OWNER GRANT');panel('owner');});
+    btn(c,'SET MY BALANCE',()=>{money=Math.max(0,Math.floor(Number(amount.value)||0));saveData();$('topcash').textContent='$'+money.toLocaleString();panel('owner');});
+    btn(c,'MAX BALANCE',()=>{money=999999999;saveData();$('topcash').textContent='$'+money.toLocaleString();panel('owner');});
+    c=card('🏍️ VEHICLE & UPGRADE UNLOCKS');
+    btn(c,'UNLOCK ALL ENGINES',()=>{ownedMotors=MOTORS.map(x=>x.id);activeMotor='m4';permBoost=100;saveData();msg('ALL ENGINE UPGRADES UNLOCKED');});
+    btn(c,'MAX NITRO',()=>{nitroCdBase=3;P.cool=0;P.nitro=4;saveData();msg('NITRO MAXED');});
+    btn(c,'RESET MY PROGRESS',()=>{if(confirm('Reset your rider, cash and owned upgrades?')){money=0;ownedMotors=['m1'];activeMotor='m1';permBoost=0;saveData();reset();panel('owner');}});
+    c=card('🧍 PLAYER MANAGEMENT');
+    const sel=document.createElement('select');sel.style.cssText='width:100%;padding:9px;margin:4px 0;background:#fff;color:#111';sel.innerHTML='<option value="">Select online player…</option>'+players.map(x=>'<option value="'+String(x.id).replace(/[^a-zA-Z0-9_-]/g,'')+'">'+String(x.name).replace(/[&<>"']/g,'')+'</option>').join('');sel.value=ownerSelected;sel.onchange=()=>{ownerSelected=sel.value;};c.appendChild(sel);
+    const authCard=card('🔐 SERVER OWNER AUTHENTICATION');
+    const authNote=document.createElement('p');authNote.className='owner-note';authNote.textContent='Enter the OWNER_SECRET value configured privately in Render. This is separate from the in-game panel unlock code.';authCard.appendChild(authNote);
+    const secretInput=input('password','');secretInput.placeholder='Render OWNER_SECRET';secretInput.autocomplete='off';secretInput.style.maxWidth='100%';secretInput.style.width='100%';authCard.appendChild(secretInput);
+    const authStatus=document.createElement('p');authStatus.className='owner-note';authStatus.textContent=serverOwnerStatus;authCard.appendChild(authStatus);
+    btn(authCard,serverOwnerAuthed?'SERVER OWNER VERIFIED':'AUTHENTICATE WITH SERVER',()=>{
+      if(!netSocket||netSocket.readyState!==WebSocket.OPEN||netStatus!=='online'){msg('Join an online room first.',3);return;}
+      const secret=secretInput.value;if(!secret){msg('Enter your Render OWNER_SECRET.',3);return;}
+      sendNet({type:'owner_auth',secret});secretInput.value='';
+    },serverOwnerAuthed);
+    const target=()=>peers.get(ownerSelected);
+    const admin=(action)=>{if(!serverOwnerAuthed)return msg('Authenticate with the server first.',3);const q=target();if(!q)return msg('Select a connected player first.',3);if(!sendNet({type:'admin_action',action,targetId:q.id}))msg('Server connection is not ready.',3);};
+    btn(c,'SPECTATE PLAYER',()=>{if(target())spectatePeer(ownerSelected);else msg('Select a connected player first');});
+    btn(c,'FREEZE PLAYER',()=>admin('freeze'));
+    btn(c,'UNFREEZE PLAYER',()=>admin('unfreeze'));
+    btn(c,'SEND TO SKY JAIL',()=>admin('jail'));
+    btn(c,'RETURN FROM JAIL',()=>admin('return'));
+    btn(c,'KICK FROM ROOM',()=>{if(!confirm('Kick this player from the room?'))return;admin('kick');});
+    btn(c,'REFRESH PLAYER LIST',()=>panel('owner'));
+    c=card('📣 ANNOUNCEMENTS');
+    const ann=input('text','');ann.placeholder='Type announcement…';ann.style.maxWidth='100%';ann.style.width='100%';c.appendChild(ann);
+    btn(c,'PUBLISH ANNOUNCEMENT',()=>{const t=ann.value.trim().slice(0,140);if(!t)return;if(!serverOwnerAuthed)return msg('Authenticate with the server first.',3);if(sendNet({type:'admin_action',action:'announce',message:t})){ownerAnnouncement=t;msg('Announcement sent to server.',2);panel('owner');}else msg('Server connection is not ready.',3);});
+    c=card('🌍 WORLD & SKY CUSTOMISATION');
+    const sky=input('color',ownerSkyColor);line(c,'Sky colour',sky);btn(c,'APPLY SKY',()=>{ownerSkyColor=sky.value;scene.background=new T.Color(ownerSkyColor);scene.fog.color.set(ownerSkyColor);});
+    const ground=input('color',ownerWorldColor);line(c,'Ground tint',ground);btn(c,'APPLY GROUND TINT',()=>{ownerWorldColor=ground.value;M.g=parseInt(ownerWorldColor.slice(1),16);loadMap(MK,gm!=='ta');reset();});
+    const fog=input('range','0.0023');fog.min='0';fog.max='.01';fog.step='.0002';line(c,'Fog density',fog);btn(c,'APPLY FOG',()=>{scene.fog=new T.FogExp2(scene.background,Number(fog.value));});
+    c=card('✨ EFFECTS & SAFE ADMIN ABUSE');
+    btn(c,'CONFETTI BURST (BOUNDED)',()=>{for(let i=0;i<Math.min(120,N);i++){const a=Math.random()*6.28,s=2+Math.random()*9;emit(P.x,P.y+1.5,P.z,Math.cos(a)*s,2+Math.random()*8,Math.sin(a)*s,1.5,tmp.setHSL(Math.random(),.9,.6),1.2);}msg('CONFETTI!');});
+    btn(c,'CLEAR PARTICLES',()=>{pl.fill(0);pa.fill(0);});
+    btn(c,'RESET MY RIDER POSITION',()=>{reset();place();});
+    c=card('🛡️ SERVER ADMINISTRATION');
+    const warn=document.createElement('p');warn.className='owner-note';warn.textContent='Server-supported controls in this build: authenticate owner, freeze/unfreeze, jail/return, kick and room announcements. Bans, remote cash grants and saved-data resets are not implemented. Keep OWNER_SECRET private and configure it in Render.';c.appendChild(warn);
+    btn(c,'BACK TO SETTINGS',()=>panel('settings'));
+  } else if(t=='maps'){
     for(const k in MAPS){const b=document.createElement('button');b.className='map'+(k==MK?' on':'');b.textContent=MAPS[k].n;b.onclick=()=>{if(mode==='play'&&gm==='online'&&k!==MK){disconnectRoom();mode='menu';$('hud').classList.add('hide');$('nav').classList.remove('hide');$('chip').classList.remove('hide');msg('You left the old map lobby.',2);}loadMap(k,gm!='ta');reset();place();panel('maps')};p.appendChild(b)}
   } else if(t=='online'){
     const note=document.createElement('p');note.className='note';
@@ -1223,7 +1368,7 @@ function panel(t){
     const rName=document.createElement('div');rName.className='row';
     rName.innerHTML='<p>Username & Race Number</p><div style="display:flex;gap:8px;align-items:center"><input type="text" id="un" maxlength="16" value="'+username+'"><input type="number" id="nn" min="1" max="999" value="'+num+'"></div>';
     p.appendChild(rName);
-    $('un').oninput=e=>{username=e.target.value||'RIDER';$('chipname').textContent=username;updateNameSprite(myTag,username,'#0b1020','#00d2ff');saveData();};
+    $('un').oninput=e=>{username=e.target.value||'RIDER';$('chipname').textContent=username;updateNameSprite(myTag,username,'#0b1020','#00d2ff',ownerMode);saveData();};
     $('nn').oninput=e=>{num=e.target.value||0;$('cn').textContent=num;drawNum();saveData();};
 
     const rRand=document.createElement('button');rRand.className='optbtn on';rRand.textContent='Random Colors!';rRand.style.marginBottom='10px';
@@ -1270,7 +1415,7 @@ function panel(t){
 }
 
 function spectatePeer(id){if(!peers.has(id))return;if(mode!='play')start('online');spectatingId=id;$('specbar').classList.remove('hide');$('spectext').textContent='SPECTATING: '+(peers.get(id).name||'RIDER');}
-function nav(i){['b1','b2','b6','b3','b5','b4'].forEach((b,j)=>$(b).classList.toggle('on',j==i))}
+function nav(i){['b1','b2','b6','b3','b5','b7'].forEach((b,j)=>$(b).classList.toggle('on',j==i))}
 function start(g){
   if(g!=='online')disconnectRoom();
   gm=g;mode='play';cameraPitch=0.12;initAudio();spectatingId=null;$('padmenu').classList.add('hide');$('tutorialpop').classList.add('hide');
@@ -1291,10 +1436,10 @@ $('b2').onclick=()=>start('free');
 $('b6').onclick=()=>{nav(2);panel('online')};
 $('b3').onclick=()=>{nav(3);panel('maps')};
 $('b5').onclick=()=>{nav(4);panel('shop')};
-$('b4').onclick=()=>{nav(5);panel('rider')};
+$('b7').onclick=()=>{nav(5);panel('settings');};
 $('chipname').textContent=username;
 $('cn').textContent=num;
 $('topcash').textContent='$'+money.toLocaleString();
 randomColors();applySavedColors();
-loadMap('city',false);reset();
+loadMap('city',false);reset();$('help').style.display=showHints?'':'none';R.setPixelRatio(lessFPS?Math.min(devicePixelRatio,.75):Math.min(devicePixelRatio,2));R.shadowMap.enabled=!lessFPS;snowPoints.visible=snowOn;
 </script></body></html>
